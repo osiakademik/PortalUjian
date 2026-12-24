@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    --color-osia-navy: #041E4E;
+    --color-osia-navy-dark: #021436;
+    --color-osia-blue: #0077E6;
+    --color-osia-cyan: #0095F6;
+    --color-osia-surface: #F4F7FB;
+    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background-color: var(--color-osia-surface);
+        color: #0F172A;
+        font-family: var(--font-sans);
+    }
+}
+
+.osia-bg-canvas {
+    background-color: #F4F7FB;
+    background-image:
+        radial-gradient(at 8% 12%, rgba(0, 149, 246, 0.14) 0px, transparent 48%),
+        radial-gradient(at 92% 6%, rgba(4, 30, 78, 0.12) 0px, transparent 46%),
+        radial-gradient(at 85% 92%, rgba(0, 119, 230, 0.12) 0px, transparent 50%),
+        linear-gradient(180deg, #F4F7FB 0%, #EAF0F8 100%);
+}
+
+.osia-hero-navy {
+    background: linear-gradient(135deg, #021436 0%, #041E4E 55%, #004E9A 100%);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow:
+        0 10px 30px -12px rgba(4, 30, 78, 0.12),
+        0 2px 6px rgba(4, 30, 78, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.glass-card-dark {
+    background: rgba(4, 30, 78, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 40px -14px rgba(2, 20, 54, 0.45);
+}
+
+.bauhaus-dots {
+    background-image: radial-gradient(rgba(0, 149, 246, 0.22) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+}
+
+.btn-osia-primary {
+    background: linear-gradient(135deg, #0077E6 0%, #0095F6 100%);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px -6px rgba(0, 119, 230, 0.55);
+    transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+.btn-osia-primary:hover:not(:disabled) {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -8px rgba(0, 119, 230, 0.65);
+}
+
+.btn-osia-primary:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-osia-primary:disabled {
+    background: #CBD5E1;
+    color: #64748B;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.btn-osia-navy {
+    background: linear-gradient(135deg, #021436 0%, #041E4E 100%);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px -6px rgba(4, 30, 78, 0.45);
+    transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+.btn-osia-navy:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+.option-tile {
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+}
+
+.option-tile:hover {
+    border-color: rgba(0, 119, 230, 0.5);
+    background-color: rgba(0, 149, 246, 0.04);
+}
+
+.option-tile.is-selected {
+    border-color: #0077E6;
+    background: linear-gradient(135deg, rgba(0, 119, 230, 0.09) 0%, rgba(0, 149, 246, 0.05) 100%);
+    box-shadow: 0 0 0 3px rgba(0, 119, 230, 0.14);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
