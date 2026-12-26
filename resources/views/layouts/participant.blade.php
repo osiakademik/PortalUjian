@@ -9,7 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="osia-bg-canvas min-h-screen flex flex-col antialiased text-slate-900">
-    <header class="sticky top-0 z-30 osia-hero-navy text-white shadow-lg shadow-[#021436]/20">
+    <header class="sticky top-0 z-30 osia-luminous-hero text-white shadow-lg shadow-[#020D26]/25 border-b border-white/10">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('participant.dashboard') }}" class="flex items-center gap-3 min-w-0">
                 <div class="px-2.5 py-1.5 rounded-xl bg-white/95 shadow-sm shrink-0">
@@ -23,13 +23,17 @@
 
             @auth('participant')
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <span class="osia-pill-glow hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FACC15]"></span>
+                        WIB
+                    </span>
                     <div class="hidden sm:block text-right">
                         <div class="text-xs font-semibold leading-tight">{{ auth('participant')->user()->name }}</div>
                         <div class="text-[11px] text-sky-200/80">{{ auth('participant')->user()->username }}</div>
                     </div>
                     <form action="{{ route('participant.logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/12 hover:bg-white/22 border border-white/20 transition cursor-pointer">
+                        <button type="submit" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/12 hover:bg-white/22 border border-white/20 transition cursor-pointer">
                             Keluar
                         </button>
                     </form>

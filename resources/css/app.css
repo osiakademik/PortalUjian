@@ -6,10 +6,12 @@
 @source '../js/**/*.js';
 
 @theme {
+    --color-osia-navy-dark: #020D26;
     --color-osia-navy: #041E4E;
-    --color-osia-navy-dark: #021436;
     --color-osia-blue: #0077E6;
     --color-osia-cyan: #0095F6;
+    --color-osia-pink: #F26B9E;
+    --color-osia-gold: #FACC15;
     --color-osia-surface: #F4F7FB;
     --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
@@ -28,41 +30,115 @@
     }
 }
 
-.osia-bg-canvas {
-    background-color: #F4F7FB;
+/* Hostinger-inspired luminous dark cosmos canvas in OSIA 4-color palette */
+.osia-luminous-bg {
+    background-color: #020D26;
     background-image:
-        radial-gradient(at 8% 12%, rgba(0, 149, 246, 0.14) 0px, transparent 48%),
-        radial-gradient(at 92% 6%, rgba(4, 30, 78, 0.12) 0px, transparent 46%),
-        radial-gradient(at 85% 92%, rgba(0, 119, 230, 0.12) 0px, transparent 50%),
-        linear-gradient(180deg, #F4F7FB 0%, #EAF0F8 100%);
+        radial-gradient(at 14% 18%, rgba(0, 149, 246, 0.34) 0px, transparent 52%),
+        radial-gradient(at 88% 12%, rgba(0, 119, 230, 0.42) 0px, transparent 50%),
+        radial-gradient(at 82% 88%, rgba(242, 107, 158, 0.22) 0px, transparent 48%),
+        radial-gradient(at 12% 86%, rgba(250, 204, 21, 0.11) 0px, transparent 45%),
+        linear-gradient(155deg, #020D26 0%, #041E4E 54%, #092B6E 100%);
+}
+
+.osia-luminous-hero {
+    background-color: #041E4E;
+    background-image:
+        radial-gradient(at 88% 10%, rgba(0, 149, 246, 0.38) 0px, transparent 55%),
+        radial-gradient(at 92% 95%, rgba(242, 107, 158, 0.24) 0px, transparent 50%),
+        radial-gradient(at 10% 90%, rgba(250, 204, 21, 0.12) 0px, transparent 45%),
+        linear-gradient(135deg, #020D26 0%, #041E4E 55%, #07388A 100%);
 }
 
 .osia-hero-navy {
-    background: linear-gradient(135deg, #021436 0%, #041E4E 55%, #004E9A 100%);
+    background-color: #041E4E;
+    background-image:
+        radial-gradient(at 90% 10%, rgba(0, 149, 246, 0.3) 0px, transparent 55%),
+        linear-gradient(135deg, #020D26 0%, #041E4E 55%, #0058B3 100%);
 }
 
-.glass-card {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.75);
+.osia-bg-canvas {
+    background-color: #F4F7FB;
+    background-image:
+        radial-gradient(at 6% 10%, rgba(0, 149, 246, 0.12) 0px, transparent 48%),
+        radial-gradient(at 94% 6%, rgba(242, 107, 158, 0.09) 0px, transparent 44%),
+        radial-gradient(at 85% 94%, rgba(0, 119, 230, 0.10) 0px, transparent 50%),
+        radial-gradient(at 12% 92%, rgba(250, 204, 21, 0.07) 0px, transparent 42%),
+        linear-gradient(180deg, #F4F7FB 0%, #EAF0F8 100%);
+}
+
+/* Frosted dark glass (Hostinger search/card aesthetic) */
+.osia-dark-glass {
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
-        0 10px 30px -12px rgba(4, 30, 78, 0.12),
-        0 2px 6px rgba(4, 30, 78, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        0 24px 60px -20px rgba(2, 13, 38, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
-.glass-card-dark {
-    background: rgba(4, 30, 78, 0.82);
+.osia-dark-input {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    color: #FFFFFF;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.osia-dark-input::placeholder {
+    color: rgba(191, 219, 254, 0.62);
+}
+
+.osia-dark-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #0095F6;
+    box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.28);
+}
+
+/* Glowing top-bar pill (inspired by "Tanya AI" pill) */
+.osia-pill-glow {
+    background: linear-gradient(rgba(4, 30, 78, 0.78), rgba(4, 30, 78, 0.78)) padding-box,
+        linear-gradient(120deg, #0095F6, #F26B9E, #FACC15) border-box;
+    border: 1px solid transparent;
+    color: #F8FAFC;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Light frosted glass for reading surfaces (CBT, schedule cards, admin tables) */
+.glass-card {
+    background: rgba(255, 255, 255, 0.84);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 16px 40px -14px rgba(2, 20, 54, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+        0 10px 30px -12px rgba(4, 30, 78, 0.11),
+        0 2px 6px rgba(4, 30, 78, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .bauhaus-dots {
-    background-image: radial-gradient(rgba(0, 149, 246, 0.22) 1.5px, transparent 1.5px);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.5px, transparent 1.5px);
     background-size: 20px 20px;
+}
+
+/* High-contrast crisp white CTA button (Hostinger "Coba sekarang" style) */
+.btn-osia-white {
+    background: #FFFFFF;
+    color: #041E4E;
+    box-shadow: 0 10px 28px -8px rgba(0, 149, 246, 0.45), 0 2px 8px rgba(2, 13, 38, 0.25);
+    transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.btn-osia-white:hover:not(:disabled) {
+    background: #F0F7FF;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 34px -8px rgba(0, 149, 246, 0.6);
+}
+
+.btn-osia-white:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .btn-osia-primary {
@@ -73,9 +149,9 @@
 }
 
 .btn-osia-primary:hover:not(:disabled) {
-    filter: brightness(1.05);
+    filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: 0 12px 24px -8px rgba(0, 119, 230, 0.65);
+    box-shadow: 0 12px 24px -8px rgba(0, 119, 230, 0.68);
 }
 
 .btn-osia-primary:active:not(:disabled) {
@@ -90,14 +166,14 @@
 }
 
 .btn-osia-navy {
-    background: linear-gradient(135deg, #021436 0%, #041E4E 100%);
+    background: linear-gradient(135deg, #020D26 0%, #041E4E 100%);
     color: #FFFFFF;
     box-shadow: 0 8px 20px -6px rgba(4, 30, 78, 0.45);
     transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
 }
 
 .btn-osia-navy:hover:not(:disabled) {
-    filter: brightness(1.1);
+    filter: brightness(1.12);
     transform: translateY(-1px);
 }
 
@@ -106,14 +182,14 @@
 }
 
 .option-tile:hover {
-    border-color: rgba(0, 119, 230, 0.5);
+    border-color: rgba(0, 119, 230, 0.55);
     background-color: rgba(0, 149, 246, 0.04);
 }
 
 .option-tile.is-selected {
     border-color: #0077E6;
-    background: linear-gradient(135deg, rgba(0, 119, 230, 0.09) 0%, rgba(0, 149, 246, 0.05) 100%);
-    box-shadow: 0 0 0 3px rgba(0, 119, 230, 0.14);
+    background: linear-gradient(135deg, rgba(0, 119, 230, 0.09) 0%, rgba(242, 107, 158, 0.04) 100%);
+    box-shadow: 0 0 0 3px rgba(0, 119, 230, 0.16);
 }
 
 .no-scrollbar::-webkit-scrollbar {

@@ -5,30 +5,34 @@
 @section('content')
 <div id="osia-server-now" data-server-now-ms="{{ $serverNowMs }}" class="hidden"></div>
 
-<!-- Profil Peserta -->
-<section class="glass-card rounded-3xl p-5 sm:p-7 mb-6 relative overflow-hidden">
-    <div class="pointer-events-none absolute top-0 right-0 w-44 h-44 bauhaus-dots opacity-50"></div>
-    <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<!-- Profil Peserta (Hostinger-inspired Luminous Hero Banner) -->
+<section class="osia-luminous-hero text-white rounded-3xl p-6 sm:p-8 mb-7 relative overflow-hidden shadow-xl shadow-[#020D26]/20 border border-white/10">
+    <div class="pointer-events-none absolute -top-20 right-0 w-72 h-72 rounded-full bg-[#0095F6]/25 blur-[90px]"></div>
+    <div class="pointer-events-none absolute -bottom-16 left-1/3 w-64 h-64 rounded-full bg-[#F26B9E]/20 blur-[90px]"></div>
+    <div class="pointer-events-none absolute top-0 right-0 w-44 h-44 bauhaus-dots opacity-40"></div>
+    <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div class="flex items-start gap-4">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl osia-hero-navy text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-md">
+            <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-white/12 border border-white/25 backdrop-blur text-white font-extrabold text-xl flex items-center justify-center shrink-0 shadow-lg">
                 {{ mb_strtoupper(mb_substr($participant->name, 0, 1)) }}
             </div>
             <div>
-                <div class="inline-flex items-center gap-1.5 rounded-full bg-sky-100 text-[#041E4E] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide mb-1">
+                <div class="osia-pill-glow inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide mb-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#F26B9E]"></span>
                     {{ $participant->jenjang }} &middot; {{ $participant->bidang_lomba }}
                 </div>
-                <h1 class="text-xl sm:text-2xl font-bold text-[#041E4E] leading-snug">{{ $participant->name }}</h1>
-                <p class="text-sm text-slate-600 mt-0.5">{{ $participant->asal_sekolah }} &middot; {{ $participant->kabupaten_kota }}</p>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight tracking-tight">{{ $participant->name }}</h1>
+                <p class="text-sm text-sky-100/85 mt-1">{{ $participant->asal_sekolah }} &middot; {{ $participant->kabupaten_kota }}</p>
+                <p class="text-xs text-[#FACC15]/95 font-medium mt-2">Bersama Osi, raih prestasi setinggi-tingginya!</p>
             </div>
         </div>
-        <div class="grid grid-cols-2 sm:flex sm:flex-col gap-2 sm:items-end text-xs">
-            <div class="rounded-xl bg-white/80 border border-slate-200 px-3 py-2">
-                <span class="text-slate-400 block">Username</span>
-                <span class="font-bold text-[#041E4E]">{{ $participant->username }}</span>
+        <div class="grid grid-cols-2 sm:flex sm:flex-col gap-2.5 sm:items-end text-xs">
+            <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 px-4 py-2.5">
+                <span class="text-sky-200/80 block text-[11px]">Username</span>
+                <span class="font-bold text-white tracking-wide">{{ $participant->username }}</span>
             </div>
-            <div class="rounded-xl bg-white/80 border border-slate-200 px-3 py-2">
-                <span class="text-slate-400 block">Kode Pendaftaran</span>
-                <span class="font-bold text-[#041E4E]">{{ $participant->registration_code }}</span>
+            <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 px-4 py-2.5">
+                <span class="text-sky-200/80 block text-[11px]">Kode Pendaftaran</span>
+                <span class="font-bold text-white tracking-wide">{{ $participant->registration_code }}</span>
             </div>
         </div>
     </div>

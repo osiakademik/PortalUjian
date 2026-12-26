@@ -11,7 +11,7 @@
 <body class="osia-bg-canvas min-h-screen antialiased text-slate-900">
     <div class="min-h-screen flex flex-col lg:flex-row">
         <!-- Sidebar -->
-        <aside class="osia-hero-navy text-white lg:w-64 shrink-0 flex flex-col">
+        <aside class="osia-luminous-hero text-white lg:w-64 shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-white/10">
             <div class="h-16 px-5 flex items-center gap-3 border-b border-white/10">
                 <div class="px-2.5 py-1.5 rounded-xl bg-white/95 shrink-0">
                     <img src="{{ asset('images/osia-logo.png') }}" alt="Logo OSIA" class="h-6 w-auto object-contain">
@@ -40,7 +40,7 @@
                 @endphp
                 @foreach ($navItems as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-medium transition {{ $item['active'] ? 'bg-[#0077E6] text-white shadow-md shadow-black/20' : 'text-sky-100/85 hover:bg-white/10 hover:text-white' }}">
+                       class="whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-medium transition {{ $item['active'] ? 'bg-white text-[#041E4E] font-bold shadow-lg shadow-black/20' : 'text-sky-100/85 hover:bg-white/10 hover:text-white' }}">
                         {{ $item['label'] }}
                     </a>
                 @endforeach
@@ -49,7 +49,7 @@
             <div class="hidden lg:block p-4 border-t border-white/10">
                 <div class="flex items-center gap-2 mb-0.5">
                     <div class="text-xs font-semibold truncate">{{ auth('web')->user()->name ?? 'Admin' }}</div>
-                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase {{ auth('web')->user()?->isPanitia() ? 'bg-amber-400/20 text-amber-200' : 'bg-sky-400/25 text-sky-100' }}">
+                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase {{ auth('web')->user()?->isPanitia() ? 'bg-[#FACC15]/25 text-[#FDE047]' : 'bg-[#F26B9E]/25 text-pink-100' }}">
                         {{ auth('web')->user()?->isPanitia() ? 'Panitia' : 'Admin' }}
                     </span>
                 </div>

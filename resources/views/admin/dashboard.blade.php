@@ -5,21 +5,21 @@
 
 @section('content')
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-    <div class="glass-card rounded-3xl p-5">
+    <div class="glass-card rounded-3xl p-5 border-t-4 border-t-[#041E4E]">
         <div class="text-xs font-semibold text-slate-500">Total Peserta Tersinkron</div>
         <div class="text-3xl font-extrabold text-[#041E4E] mt-2 tabular-nums">{{ number_format($stats['total_participants']) }}</div>
     </div>
-    <div class="glass-card rounded-3xl p-5">
+    <div class="glass-card rounded-3xl p-5 border-t-4 border-t-[#0077E6]">
         <div class="text-xs font-semibold text-slate-500">Ujian Aktif</div>
         <div class="text-3xl font-extrabold text-[#0077E6] mt-2 tabular-nums">{{ number_format($stats['active_exams']) }}</div>
     </div>
-    <div class="glass-card rounded-3xl p-5">
+    <div class="glass-card rounded-3xl p-5 border-t-4 border-t-[#FACC15]">
         <div class="text-xs font-semibold text-slate-500">Sedang Mengerjakan</div>
         <div class="text-3xl font-extrabold text-amber-600 mt-2 tabular-nums">{{ number_format($stats['in_progress_sessions']) }}</div>
     </div>
-    <div class="glass-card rounded-3xl p-5">
+    <div class="glass-card rounded-3xl p-5 border-t-4 border-t-[#F26B9E]">
         <div class="text-xs font-semibold text-slate-500">Sudah Submit</div>
-        <div class="text-3xl font-extrabold text-emerald-600 mt-2 tabular-nums">{{ number_format($stats['submitted_sessions']) }}</div>
+        <div class="text-3xl font-extrabold text-[#C22568] mt-2 tabular-nums">{{ number_format($stats['submitted_sessions']) }}</div>
     </div>
 </div>
 

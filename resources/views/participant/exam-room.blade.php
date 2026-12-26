@@ -5,7 +5,7 @@
 @section('content')
 <div id="osia-cbt-app" class="flex-1 flex flex-col min-h-screen">
     <!-- Top Exam Header -->
-    <header class="sticky top-0 z-30 osia-hero-navy text-white shadow-md">
+    <header class="sticky top-0 z-30 osia-luminous-hero text-white shadow-lg shadow-[#020D26]/25 border-b border-white/10">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="px-2 py-1 rounded-lg bg-white/95 shrink-0">
