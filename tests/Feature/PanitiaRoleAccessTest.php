@@ -173,10 +173,10 @@ class PanitiaRoleAccessTest extends TestCase
             ->assertSessionHasErrors('user');
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
 
-        // Can delete other panitia account
+        // Can soft-delete other panitia account
         $this->actingAs($admin, 'web')
             ->delete(route('admin.users.destroy', $created))
             ->assertRedirect();
-        $this->assertDatabaseMissing('users', ['id' => $created->id]);
+        $this->assertSoftDeleted('users', ['id' => $created->id]);
     }
 }

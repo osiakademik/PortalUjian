@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Exam;
 use App\Models\ExamSession;
 use App\Models\Participant;
+use App\Services\AuditLogger;
 use App\Services\ExamScoringService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class MonitoringController extends Controller
@@ -89,6 +91,8 @@ class MonitoringController extends Controller
 
     public function resetSession(Participant $participant): RedirectResponse
     {
+        Gate::authorize('reset-participant-session');
+
         $participant->update([
             'active_session_id' => null,
             'session_expires_at' => null,
@@ -96,12 +100,28 @@ class MonitoringController extends Controller
         Cache::forget("participant_session_lock:{$participant->id}");
         Cache::forget("participant_online:{$participant->id}");
 
+        AuditLogger::log('participant_session_reset', $participant, [
+            'username' => $participant->username,
+            'name' => $participant->name,
+        ]);
+
         return back()->with('status', "Sesi login peserta {$participant->name} ({$participant->username}) berhasil direset.");
     }
 
     public function forceFinish(ExamSession $session): RedirectResponse
     {
+        Gate::authorize('force-finish-session');
+
+        $oldStatus = $session->status;
         $this->scoringService->finalizeSession($session, 'force_finished', enforceDeadline: false);
+
+        AuditLogger::log('session_force_finished', $session, [
+            'exam_id' => $session->exam_id,
+            'participant_id' => $session->participant_id,
+            'changes' => [
+                'status' => ['old' => $oldStatus, 'new' => 'force_finished'],
+            ],
+        ]);
 
         return back()->with('status', 'Sesi ujian peserta berhasil di-force finish dan dinilai.');
     }
