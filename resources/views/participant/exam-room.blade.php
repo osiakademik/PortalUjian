@@ -83,7 +83,7 @@
                 <button type="button" data-open-submit class="lg:hidden px-5 py-3 rounded-2xl btn-osia-navy text-sm font-bold cursor-pointer">
                     Selesai
                 </button>
-                <button id="cbt-btn-next" type="button" class="px-5 py-3 rounded-2xl btn-osia-primary font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                <button id="cbt-btn-next" type="button" class="min-w-[144px] inline-flex items-center justify-center px-5 py-3 rounded-2xl btn-osia-primary font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     Selanjutnya &rarr;
                 </button>
             </div>
@@ -109,7 +109,7 @@
                     </div>
                 </div>
 
-                <div id="cbt-nav-grid-desktop" class="grid grid-cols-5 gap-2 max-h-[50vh] overflow-y-auto pr-1"></div>
+                <div id="cbt-nav-grid-desktop" class="grid grid-cols-5 gap-2.5 max-h-[50vh] overflow-y-auto p-1.5"></div>
 
                 <div class="mt-4 pt-4 border-t border-slate-200/70 space-y-2 text-[11px] text-slate-500">
                     <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-[#0077E6]"></span> Sudah dijawab</div>
@@ -132,7 +132,7 @@
                 <h2 class="text-sm font-bold text-[#041E4E]">Navigasi Nomor Soal</h2>
                 <button id="cbt-close-drawer" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700">Tutup</button>
             </div>
-            <div id="cbt-nav-grid-mobile" class="grid grid-cols-5 gap-2 overflow-y-auto flex-1 content-start"></div>
+            <div id="cbt-nav-grid-mobile" class="grid grid-cols-5 gap-2.5 overflow-y-auto flex-1 content-start p-1.5"></div>
             <button type="button" data-open-submit class="mt-4 w-full py-3 rounded-2xl btn-osia-navy text-sm font-bold">
                 Selesai / Submit Ujian
             </button>

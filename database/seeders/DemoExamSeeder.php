@@ -36,7 +36,7 @@ class DemoExamSeeder extends Seeder
             [
                 'title' => 'Olimpiade Sains Binjai 2027 — Fisika SMA',
                 'description' => 'Babak Penyisihan Nasional bidang Fisika jenjang SMA/MA.',
-                'instructions' => "1. Bacalah setiap soal dengan teliti sebelum memilih jawaban.\n2. Benar bernilai +4, salah -1, kosong 0.\n3. Jawaban tersimpan otomatis ke server.\n4. Waktu ujian disinkronkan dengan waktu server (WIB).",
+                'instructions' => "1. Bacalah setiap soal dengan teliti sebelum memilih jawaban.\n2. Benar bernilai +4, salah -1, tidak diisi 0.\n3. Jawaban tersimpan otomatis ke server.\n4. Waktu ujian disinkronkan dengan waktu server (WIB).",
                 'duration_minutes' => 90,
                 'start_at' => now()->subMinutes(10),
                 'end_at' => now()->addHours(4),
@@ -142,7 +142,7 @@ class DemoExamSeeder extends Seeder
             [
                 'title' => 'Olimpiade Sains Binjai 2027 — Matematika SMA',
                 'description' => 'Babak Penyisihan Nasional bidang Matematika jenjang SMA/MA.',
-                'instructions' => "1. Dilarang menggunakan kalkulator.\n2. Benar bernilai +4, salah -1, kosong 0.\n3. Periksa kembali jawaban sebelum menekan tombol selesai.",
+                'instructions' => "1. Dilarang menggunakan kalkulator.\n2. Benar bernilai +4, salah -1, tidak diisi 0.\n3. Periksa kembali jawaban sebelum menekan tombol selesai.",
                 'duration_minutes' => 90,
                 'start_at' => now()->subMinutes(10),
                 'end_at' => now()->addHours(4),
