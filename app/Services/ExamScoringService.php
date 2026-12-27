@@ -33,7 +33,7 @@ class ExamScoringService
             }
 
             $now = now();
-            if ($enforceDeadline && $now->greaterThan($locked->ends_at)) {
+            if ($enforceDeadline && $now->greaterThan($locked->effectiveEndsAt())) {
                 throw new ExamExpiredException('Waktu ujian telah habis.');
             }
 

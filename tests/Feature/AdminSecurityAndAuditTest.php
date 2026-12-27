@@ -210,9 +210,16 @@ class AdminSecurityAndAuditTest extends TestCase
             'role' => User::ROLE_PANITIA,
         ])->assertRedirect();
 
+        $participant->update(['active_session_id' => 'lock-123']);
+
         // Force finish & reset session
-        $this->actingAs($admin, 'web')->post(route('admin.sessions.force-finish', $session))->assertRedirect();
-        $this->actingAs($admin, 'web')->post(route('admin.participants.reset-session', $participant))->assertRedirect();
+        $this->actingAs($admin, 'web')->post(route('admin.sessions.force-finish', $session), [
+            'reason' => 'Audit test force finish',
+            'confirm_username' => $participant->username,
+        ])->assertRedirect();
+        $this->actingAs($admin, 'web')->post(route('admin.participants.reset-session', $participant), [
+            'reason' => 'Audit test reset session',
+        ])->assertRedirect();
 
         // Export CSV
         $this->actingAs($admin, 'web')->get(route('admin.results.export.csv'))->assertOk();

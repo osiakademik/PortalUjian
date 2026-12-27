@@ -50,12 +50,19 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by($key);
         });
 
+        RateLimiter::for('monitoring-data', function (Request $request) {
+            $key = (string) ($request->user('web')?->id ?: $request->ip());
+
+            return Limit::perMinute(30)->by($key);
+        });
+
         Gate::policy(User::class, UserPolicy::class);
 
         Gate::define('manage-exams', fn (User $user): bool => $user->isAdmin());
         Gate::define('view-audit-logs', fn (User $user): bool => $user->isAdmin());
         Gate::define('reset-participant-session', fn (User $user): bool => $user->isAdmin());
         Gate::define('force-finish-session', fn (User $user): bool => $user->isAdmin());
+        Gate::define('extend-session-time', fn (User $user): bool => $user->isAdmin());
         Gate::define('export-results', fn (User $user): bool => $user->hasRole(User::ROLE_ADMIN, User::ROLE_PANITIA));
     }
 }

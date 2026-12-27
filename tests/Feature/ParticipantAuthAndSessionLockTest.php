@@ -98,7 +98,9 @@ class ParticipantAuthAndSessionLockTest extends TestCase
 
         // Admin resets participant session lock
         $this->actingAs($admin, 'web')
-            ->post(route('admin.participants.reset-session', $participant))
+            ->post(route('admin.participants.reset-session', $participant), [
+                'reason' => 'Perangkat peserta hang',
+            ])
             ->assertRedirect();
 
         $this->assertNull($participant->fresh()->active_session_id);
