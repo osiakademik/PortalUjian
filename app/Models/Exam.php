@@ -27,6 +27,9 @@ class Exam extends Model
         'shuffle_options',
         'show_score',
         'is_active',
+        'published_at',
+        'cache_warmed_at',
+        'cache_questions_count',
     ];
 
     protected function casts(): array
@@ -42,6 +45,9 @@ class Exam extends Model
             'shuffle_options' => 'boolean',
             'show_score' => 'boolean',
             'is_active' => 'boolean',
+            'published_at' => 'datetime',
+            'cache_warmed_at' => 'datetime',
+            'cache_questions_count' => 'integer',
         ];
     }
 
@@ -55,11 +61,74 @@ class Exam extends Model
         return $this->hasMany(ExamSession::class);
     }
 
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null;
+    }
+
+    public function lifecycleStatus(): string
+    {
+        if (! $this->isPublished()) {
+            return 'draft';
+        }
+
+        $now = now('Asia/Jakarta');
+
+        if ($now->lt($this->start_at)) {
+            return 'terjadwal';
+        }
+
+        if ($now->lte($this->end_at)) {
+            return 'berlangsung';
+        }
+
+        return 'selesai';
+    }
+
+    public function isLocked(): bool
+    {
+        if (! $this->isPublished()) {
+            return false;
+        }
+
+        return now('Asia/Jakarta')->gte($this->start_at) || $this->sessions()->exists();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function publishValidationErrors(): array
+    {
+        $errors = [];
+
+        if (! $this->start_at || ! $this->end_at || $this->end_at->lte($this->start_at)) {
+            $errors[] = 'Waktu selesai harus setelah waktu mulai.';
+        } elseif ($this->duration_minutes <= 0 || $this->start_at->diffInMinutes($this->end_at) < $this->duration_minutes) {
+            $errors[] = 'Durasi pengerjaan harus lebih dari 0 dan tidak melebihi rentang waktu mulai–selesai.';
+        }
+
+        $questions = $this->questions()->with('options')->get();
+        if ($questions->isEmpty()) {
+            $errors[] = 'Ujian harus memiliki minimal 1 soal sebelum dipublikasikan.';
+
+            return $errors;
+        }
+
+        foreach ($questions as $question) {
+            $qErrors = $question->validationIssues();
+            foreach ($qErrors as $err) {
+                $errors[] = "Soal #{$question->order_number}: {$err}";
+            }
+        }
+
+        return $errors;
+    }
+
     public function isOpenNow(): bool
     {
         $now = now();
 
-        return $this->is_active && $now->between($this->start_at, $this->end_at);
+        return $this->is_active && $this->isPublished() && $now->between($this->start_at, $this->end_at);
     }
 
     public function matchesParticipant(Participant $participant): bool

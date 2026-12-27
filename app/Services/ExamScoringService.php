@@ -39,42 +39,108 @@ class ExamScoringService
 
             /** @var Exam $exam */
             $exam = Exam::query()->findOrFail($locked->exam_id);
-            $answerKey = $this->cacheService->getAnswerKey($exam);
-
-            $answers = DB::table('exam_answers')
-                ->where('exam_session_id', $locked->id)
-                ->pluck('question_option_id', 'question_id');
-
-            $correct = 0;
-            $wrong = 0;
-            $empty = 0;
-
-            foreach ($answerKey as $questionId => $correctOptionId) {
-                $selectedOptionId = $answers->get($questionId);
-
-                if ($selectedOptionId === null) {
-                    $empty++;
-                } elseif ($correctOptionId !== null && (int) $selectedOptionId === (int) $correctOptionId) {
-                    $correct++;
-                } else {
-                    $wrong++;
-                }
-            }
-
-            $score = ($correct * (float) $exam->score_correct)
-                + ($wrong * (float) $exam->score_wrong)
-                + ($empty * (float) $exam->score_empty);
+            $counts = $this->calculateCountsForSession($exam, $locked->id);
 
             $locked->update([
                 'submitted_at' => $now,
-                'correct_count' => $correct,
-                'wrong_count' => $wrong,
-                'empty_count' => $empty,
-                'score' => round($score, 2),
+                'correct_count' => $counts['correct'],
+                'wrong_count' => $counts['wrong'],
+                'empty_count' => $counts['empty'],
+                'score' => $counts['score'],
                 'status' => $status,
             ]);
 
             return $locked->fresh();
         });
+    }
+
+    /**
+     * Idempotently recalculate all finalized sessions for an exam (used after key correction / annulment).
+     * Never alters submitted_at or status.
+     */
+    public function recalculateExam(Exam $exam): int
+    {
+        $this->cacheService->invalidate($exam->id);
+        $rules = $this->cacheService->getScoringRules($exam);
+
+        $sessions = ExamSession::query()
+            ->where('exam_id', $exam->id)
+            ->whereIn('status', ['submitted', 'auto_submitted', 'force_finished'])
+            ->get();
+
+        $updated = 0;
+        foreach ($sessions as $session) {
+            DB::transaction(function () use ($exam, $session, $rules, &$updated): void {
+                $locked = ExamSession::query()->whereKey($session->id)->lockForUpdate()->first();
+                if (! $locked || $locked->status === 'in_progress') {
+                    return;
+                }
+
+                $counts = $this->calculateCountsForSession($exam, $locked->id, $rules);
+
+                $locked->update([
+                    'correct_count' => $counts['correct'],
+                    'wrong_count' => $counts['wrong'],
+                    'empty_count' => $counts['empty'],
+                    'score' => $counts['score'],
+                ]);
+
+                $updated++;
+            });
+        }
+
+        return $updated;
+    }
+
+    /**
+     * @param  array<int, array{correct_option_id: int|null, annulment_mode: string|null}>|null  $rules
+     * @return array{correct: int, wrong: int, empty: int, score: float}
+     */
+    private function calculateCountsForSession(Exam $exam, int $sessionId, ?array $rules = null): array
+    {
+        $rules ??= $this->cacheService->getScoringRules($exam);
+
+        $answers = DB::table('exam_answers')
+            ->where('exam_session_id', $sessionId)
+            ->pluck('question_option_id', 'question_id');
+
+        $correct = 0;
+        $wrong = 0;
+        $empty = 0;
+
+        foreach ($rules as $questionId => $rule) {
+            $annulMode = $rule['annulment_mode'] ?? null;
+
+            if ($annulMode === 'exclude') {
+                continue;
+            }
+
+            if ($annulMode === 'all_correct') {
+                $correct++;
+                continue;
+            }
+
+            $selectedOptionId = $answers->get($questionId);
+            $correctOptionId = $rule['correct_option_id'] ?? null;
+
+            if ($selectedOptionId === null) {
+                $empty++;
+            } elseif ($correctOptionId !== null && (int) $selectedOptionId === (int) $correctOptionId) {
+                $correct++;
+            } else {
+                $wrong++;
+            }
+        }
+
+        $score = ($correct * (float) $exam->score_correct)
+            + ($wrong * (float) $exam->score_wrong)
+            + ($empty * (float) $exam->score_empty);
+
+        return [
+            'correct' => $correct,
+            'wrong' => $wrong,
+            'empty' => $empty,
+            'score' => round($score, 2),
+        ];
     }
 }

@@ -34,7 +34,7 @@ class ExamController extends Controller
         /** @var Participant $participant */
         $participant = Auth::guard('participant')->user();
 
-        if (! $exam->is_active || ! $exam->matchesParticipant($participant)) {
+        if (! $exam->is_active || ! $exam->isPublished() || ! $exam->matchesParticipant($participant)) {
             abort(403, 'Ujian ini tidak tersedia untuk akun Anda.');
         }
 

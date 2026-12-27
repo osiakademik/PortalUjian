@@ -82,6 +82,33 @@ class ExamCacheService
     }
 
     /**
+     * Cached scoring rules: [question_id => ['correct_option_id' => int|null, 'annulment_mode' => string|null]].
+     *
+     * @return array<int, array{correct_option_id: int|null, annulment_mode: string|null}>
+     */
+    public function getScoringRules(Exam $exam): array
+    {
+        $ttl = max(60, (int) config('osia.exam.cache_ttl', 3600));
+
+        return Cache::remember("exam:{$exam->id}:scoring_rules", $ttl, function () use ($exam): array {
+            $questions = $exam->questions()
+                ->with(['options' => fn ($query) => $query->select(['id', 'question_id', 'is_correct'])])
+                ->get(['id', 'exam_id', 'annulment_mode']);
+
+            $map = [];
+            foreach ($questions as $question) {
+                $correctOption = $question->options->first(fn ($opt) => (bool) $opt->is_correct);
+                $map[(int) $question->id] = [
+                    'correct_option_id' => $correctOption ? (int) $correctOption->id : null,
+                    'annulment_mode' => $question->annulment_mode,
+                ];
+            }
+
+            return $map;
+        });
+    }
+
+    /**
      * Cached valid option map: [question_id => [option_id => true]] for zero-SQL autosave validation.
      *
      * @return array<int, array<int, bool>>
@@ -107,15 +134,27 @@ class ExamCacheService
     public function warm(Exam $exam): void
     {
         $this->invalidate($exam->id);
-        $this->getPublicQuestions($exam);
+        $public = $this->getPublicQuestions($exam);
         $this->getAnswerKey($exam);
+        $this->getScoringRules($exam);
         $this->getValidOptionMap($exam);
+
+        $exam->forceFill([
+            'cache_warmed_at' => now(),
+            'cache_questions_count' => count($public),
+        ])->saveQuietly();
     }
 
     public function invalidate(int $examId): void
     {
         Cache::forget($this->publicQuestionsKey($examId));
         Cache::forget($this->answerKeyCacheKey($examId));
+        Cache::forget("exam:{$examId}:scoring_rules");
         Cache::forget($this->validOptionMapKey($examId));
+
+        Exam::query()->whereKey($examId)->update([
+            'cache_warmed_at' => null,
+            'cache_questions_count' => null,
+        ]);
     }
 }

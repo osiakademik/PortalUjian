@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\CorrectionController as AdminCorrectionController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ExamController as AdminExamController;
 use App\Http\Controllers\Admin\MonitoringController as AdminMonitoringController;
@@ -74,13 +75,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Admin-only management routes
         Route::middleware('role:admin')->group(function () {
             Route::resource('exams', AdminExamController::class)->except(['show']);
+            Route::post('exams/{exam}/publish', [AdminExamController::class, 'publish'])->name('exams.publish');
+            Route::post('exams/{exam}/duplicate', [AdminExamController::class, 'duplicate'])->name('exams.duplicate');
+            Route::get('exams/{exam}/analysis', [AdminExamController::class, 'analysis'])->name('exams.analysis');
             Route::post('exams/{exam}/toggle-score', [AdminExamController::class, 'toggleScore'])->name('exams.toggle-score');
             Route::post('exams/{exam}/warm-cache', [AdminExamController::class, 'warmCache'])->name('exams.warm-cache');
+
+            Route::get('exams/{exam}/corrections', [AdminCorrectionController::class, 'index'])->name('exams.corrections.index');
+            Route::post('exams/{exam}/corrections/key', [AdminCorrectionController::class, 'updateKey'])->name('exams.corrections.key');
+            Route::post('exams/{exam}/corrections/annul', [AdminCorrectionController::class, 'annul'])->name('exams.corrections.annul');
 
             Route::get('exams/{exam}/questions/import', [AdminQuestionImportController::class, 'showForm'])->name('exams.questions.import');
             Route::get('exams/{exam}/questions/import/sample-docx', [AdminQuestionImportController::class, 'downloadSampleDocx'])->name('exams.questions.import.sample-docx');
             Route::post('exams/{exam}/questions/import/preview', [AdminQuestionImportController::class, 'preview'])->name('exams.questions.import.preview');
             Route::post('exams/{exam}/questions/import/commit', [AdminQuestionImportController::class, 'commit'])->name('exams.questions.import.commit');
+            Route::post('exams/{exam}/questions/import/cancel', [AdminQuestionImportController::class, 'cancel'])->name('exams.questions.import.cancel');
+
+            Route::get('exams/{exam}/questions/preview', [AdminQuestionController::class, 'preview'])->name('exams.questions.preview');
+            Route::delete('exams/{exam}/questions/bulk-delete', [AdminQuestionController::class, 'bulkDestroy'])->name('exams.questions.bulk-destroy');
+            Route::patch('exams/{exam}/questions/{question}/reorder', [AdminQuestionController::class, 'reorder'])->name('exams.questions.reorder');
+            Route::post('exams/{exam}/questions/{question}/duplicate', [AdminQuestionController::class, 'duplicate'])->name('exams.questions.duplicate');
+            Route::delete('exams/{exam}/questions/{questionId}/force', [AdminQuestionController::class, 'forceDestroy'])->name('exams.questions.force-destroy');
             Route::resource('exams.questions', AdminQuestionController::class)->except(['show']);
 
             Route::post('participants/{participant}/reset-session', [AdminMonitoringController::class, 'resetSession'])->name('participants.reset-session');

@@ -28,7 +28,7 @@
                     <th class="px-5 py-3.5">Judul &amp; Event</th>
                     <th class="px-4 py-3.5">Jenjang / Bidang</th>
                     <th class="px-4 py-3.5">Jadwal &amp; Durasi</th>
-                    <th class="px-4 py-3.5 text-center">Soal</th>
+                    <th class="px-4 py-3.5 text-center">Soal &amp; Cache</th>
                     <th class="px-4 py-3.5 text-center">Status</th>
                     <th class="px-4 py-3.5 text-center">Nilai Peserta</th>
                     <th class="px-5 py-3.5 text-right">Aksi</th>
@@ -36,6 +36,10 @@
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white/60">
                 @forelse ($exams as $exam)
+                    @php
+                        $lifecycle = $exam->lifecycleStatus();
+                        $locked = $exam->isLocked();
+                    @endphp
                     <tr>
                         <td class="px-5 py-3.5">
                             <div class="font-bold text-[#041E4E]">{{ $exam->title }}</div>
@@ -50,16 +54,34 @@
                             <div class="text-slate-400">s/d {{ $exam->end_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</div>
                             <div class="font-semibold text-[#041E4E] mt-0.5">{{ $exam->duration_minutes }} menit</div>
                         </td>
-                        <td class="px-4 py-3.5 text-center">
-                            <a href="{{ route('admin.exams.questions.index', $exam) }}" class="inline-flex items-center px-3 py-1 rounded-xl bg-sky-50 text-[#0077E6] border border-sky-200 font-bold text-xs hover:bg-sky-100">
-                                {{ $exam->questions_count }} soal
-                            </a>
+                        <td class="px-4 py-3.5 text-center space-y-1">
+                            <div>
+                                <a href="{{ route('admin.exams.questions.index', $exam) }}" class="inline-flex items-center px-3 py-1 rounded-xl bg-sky-50 text-[#0077E6] border border-sky-200 font-bold text-xs hover:bg-sky-100">
+                                    {{ $exam->questions_count }} soal
+                                </a>
+                            </div>
+                            <div class="text-[10px] text-slate-500">
+                                @if ($exam->cache_warmed_at)
+                                    Cache: {{ $exam->cache_questions_count ?? 0 }} soal ({{ $exam->cache_warmed_at->timezone('Asia/Jakarta')->format('H:i') }})
+                                @else
+                                    <span class="text-amber-600 font-semibold">Cache belum dipanaskan</span>
+                                @endif
+                            </div>
                         </td>
-                        <td class="px-4 py-3.5 text-center text-xs">
-                            @if ($exam->is_active)
-                                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Aktif</span>
-                            @else
-                                <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 font-semibold">Nonaktif</span>
+                        <td class="px-4 py-3.5 text-center text-xs space-y-1">
+                            <div>
+                                @if ($lifecycle === 'draft')
+                                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-semibold">Draft</span>
+                                @elseif ($lifecycle === 'terjadwal')
+                                    <span class="px-2.5 py-1 rounded-full bg-sky-100 text-[#0077E6] font-semibold">Terjadwal</span>
+                                @elseif ($lifecycle === 'berlangsung')
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Berlangsung</span>
+                                @else
+                                    <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 font-semibold">Selesai</span>
+                                @endif
+                            </div>
+                            @if ($locked)
+                                <div><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Terkunci</span></div>
                             @endif
                         </td>
                         <td class="px-4 py-3.5 text-center">
@@ -71,17 +93,33 @@
                             </form>
                         </td>
                         <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center gap-2 text-xs font-semibold">
+                            <div class="inline-flex flex-wrap justify-end items-center gap-1.5 text-xs font-semibold">
+                                @if (! $exam->isPublished())
+                                    <form action="{{ route('admin.exams.publish', $exam) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Publikasikan</button>
+                                    </form>
+                                @endif
                                 <form action="{{ route('admin.exams.warm-cache', $exam) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-[#0077E6] hover:bg-sky-100 cursor-pointer" title="Refresh Redis Cache">Cache</button>
+                                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-[#0077E6] hover:bg-sky-100 cursor-pointer">Panaskan Ulang</button>
+                                </form>
+                                @if ($locked)
+                                    <a href="{{ route('admin.exams.corrections.index', $exam) }}" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100">Koreksi Kunci</a>
+                                @endif
+                                <a href="{{ route('admin.exams.analysis', $exam) }}" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Analisis</a>
+                                <form action="{{ route('admin.exams.duplicate', $exam) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Duplikat</button>
                                 </form>
                                 <a href="{{ route('admin.exams.edit', $exam) }}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Edit</a>
-                                <form action="{{ route('admin.exams.destroy', $exam) }}" method="POST" onsubmit="return confirm('Hapus ujian beserta seluruh soal dan sesi terkait?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">Hapus</button>
-                                </form>
+                                @if (! $locked)
+                                    <form action="{{ route('admin.exams.destroy', $exam) }}" method="POST" onsubmit="return confirm('Hapus ujian beserta seluruh soal terkait?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">Hapus</button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

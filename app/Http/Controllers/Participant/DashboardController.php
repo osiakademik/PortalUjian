@@ -21,6 +21,7 @@ class DashboardController extends Controller
             ->where('jenjang', $participant->jenjang)
             ->where('bidang_lomba', $participant->bidang_lomba)
             ->where('is_active', true)
+            ->whereNotNull('published_at')
             ->withCount('questions')
             ->orderBy('start_at')
             ->get();

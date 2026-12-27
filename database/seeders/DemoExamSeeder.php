@@ -47,6 +47,7 @@ class DemoExamSeeder extends Seeder
                 'shuffle_options' => true,
                 'show_score' => true,
                 'is_active' => true,
+                'published_at' => now(),
             ],
         );
 
@@ -153,6 +154,7 @@ class DemoExamSeeder extends Seeder
                 'shuffle_options' => true,
                 'show_score' => false,
                 'is_active' => true,
+                'published_at' => now(),
             ],
         );
 
