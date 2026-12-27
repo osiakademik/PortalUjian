@@ -278,7 +278,11 @@ function initOsiaCbt() {
 
         if (elPrev) elPrev.disabled = idx === 0;
         if (elNext) {
-            elNext.disabled = idx >= questions.length - 1;
+            const isLast = questions.length > 0 && idx >= questions.length - 1;
+            elNext.disabled = questions.length === 0;
+            elNext.textContent = isLast ? 'Submit' : 'Selanjutnya \u2192';
+            elNext.classList.toggle('btn-osia-primary', !isLast);
+            elNext.classList.toggle('btn-osia-navy', isLast);
         }
 
         refreshNavButtons();
@@ -532,7 +536,15 @@ function initOsiaCbt() {
     }
 
     if (elPrev) elPrev.addEventListener('click', () => goToQuestion(currentIndex - 1));
-    if (elNext) elNext.addEventListener('click', () => goToQuestion(currentIndex + 1));
+    if (elNext) {
+        elNext.addEventListener('click', () => {
+            if (currentIndex >= questions.length - 1) {
+                openSubmitModal();
+                return;
+            }
+            goToQuestion(currentIndex + 1);
+        });
+    }
 
     if (elOpenDrawer && elMobileDrawer) {
         elOpenDrawer.addEventListener('click', () => elMobileDrawer.classList.remove('hidden'));

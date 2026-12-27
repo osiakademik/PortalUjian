@@ -25,7 +25,7 @@
                 <p class="text-xs text-[#FACC15]/95 font-medium mt-2">Bersama Osi, raih prestasi setinggi-tingginya!</p>
             </div>
         </div>
-        <div class="grid grid-cols-2 sm:flex sm:flex-col gap-2.5 sm:items-end text-xs">
+        <div class="grid grid-cols-2 sm:flex sm:flex-col gap-2.5 sm:items-stretch text-xs">
             <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 px-4 py-2.5">
                 <span class="text-sky-200/80 block text-[11px]">Username</span>
                 <span class="font-bold text-white tracking-wide">{{ $participant->username }}</span>
@@ -100,7 +100,7 @@
                 <div class="flex flex-wrap gap-2 text-xs">
                     <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Benar: +{{ $exam->score_correct }}</span>
                     <span class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Salah: {{ $exam->score_wrong }}</span>
-                    <span class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-600 border border-slate-200 font-semibold">Kosong: {{ $exam->score_empty }}</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-600 border border-slate-200 font-semibold">Tidak Diisi: {{ $exam->score_empty }}</span>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
