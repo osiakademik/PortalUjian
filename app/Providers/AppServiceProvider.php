@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Policies\UserPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,10 +35,27 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(15)->by($username.'|'.$request->ip());
         });
 
+        RateLimiter::for('admin-login', function (Request $request) {
+            $email = strtolower((string) $request->input('email', ''));
+
+            return Limit::perMinute(5)->by($email.'|'.$request->ip())
+                ->response(function (Request $request, array $headers) {
+                    return response('Terlalu banyak percobaan login. Silakan coba lagi dalam 1 menit.', 429, $headers);
+                });
+        });
+
         RateLimiter::for('exam-autosave', function (Request $request) {
             $key = (string) ($request->user('participant')?->id ?: $request->ip());
 
             return Limit::perMinute(120)->by($key);
         });
+
+        Gate::policy(User::class, UserPolicy::class);
+
+        Gate::define('manage-exams', fn (User $user): bool => $user->isAdmin());
+        Gate::define('view-audit-logs', fn (User $user): bool => $user->isAdmin());
+        Gate::define('reset-participant-session', fn (User $user): bool => $user->isAdmin());
+        Gate::define('force-finish-session', fn (User $user): bool => $user->isAdmin());
+        Gate::define('export-results', fn (User $user): bool => $user->hasRole(User::ROLE_ADMIN, User::ROLE_PANITIA));
     }
 }

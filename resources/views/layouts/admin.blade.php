@@ -32,6 +32,7 @@
                             ['route' => 'admin.monitoring', 'active' => request()->routeIs('admin.monitoring'), 'label' => 'Monitoring Peserta'],
                             ['route' => 'admin.results', 'active' => request()->routeIs('admin.results*'), 'label' => 'Rekap & Peringkat'],
                             ['route' => 'admin.users.index', 'active' => request()->routeIs('admin.users.*'), 'label' => 'Akun Panitia'],
+                            ['route' => 'admin.audit-logs.index', 'active' => request()->routeIs('admin.audit-logs.*'), 'label' => 'Log Aktivitas'],
                         ]
                         : [
                             ['route' => 'admin.monitoring', 'active' => request()->routeIs('admin.monitoring'), 'label' => 'Monitoring Peserta'],
@@ -54,6 +55,9 @@
                     </span>
                 </div>
                 <div class="text-[11px] text-sky-200/75 truncate mb-3">{{ auth('web')->user()->email ?? '' }}</div>
+                <a href="{{ route('admin.profile.edit') }}" class="block w-full text-center py-2 mb-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition">
+                    Ganti Password
+                </a>
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="w-full py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer">

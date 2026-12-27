@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureSingleParticipantSession;
 use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\NoStoreHeaders;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'participant.single_session' => EnsureSingleParticipantSession::class,
             'no.store' => NoStoreHeaders::class,
             'role' => EnsureUserRole::class,
+            'password.changed' => EnsurePasswordChanged::class,
         ]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*')

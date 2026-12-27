@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ExamController as AdminExamController;
 use App\Http\Controllers\Admin\MonitoringController as AdminMonitoringController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\QuestionImportController as AdminQuestionImportController;
 use App\Http\Controllers\MediaController;
@@ -50,18 +52,23 @@ Route::middleware(['auth:participant', 'participant.single_session', 'no.store']
 // Admin / Panitia
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.attempt');
+    Route::post('/login', [AdminAuthController::class, 'login'])
+        ->middleware('throttle:admin-login')
+        ->name('login.attempt');
 
-    Route::middleware(['auth:web', 'no.store'])->group(function () {
+    Route::middleware(['auth:web', 'no.store', 'password.changed'])->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
-        // Accessible by both Admin and Panitia (read-only monitoring & results)
+        // Accessible by both Admin and Panitia (read-only monitoring & results, plus own profile password)
         Route::middleware('role:admin,panitia')->group(function () {
             Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
             Route::get('monitoring', [AdminMonitoringController::class, 'index'])->name('monitoring');
             Route::get('results', [AdminResultController::class, 'index'])->name('results');
             Route::get('results/export/csv', [AdminResultController::class, 'exportCsv'])->name('results.export.csv');
             Route::get('results/export/pdf', [AdminResultController::class, 'exportPdf'])->name('results.export.pdf');
+
+            Route::get('profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+            Route::put('profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
         });
 
         // Admin-only management routes
@@ -81,7 +88,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
             Route::post('users', [AdminUserController::class, 'store'])->name('users.store');
+            Route::put('users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+            Route::patch('users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
+            Route::post('users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('users.reset-password');
             Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+            Route::get('audit-logs', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
         });
     });
 });

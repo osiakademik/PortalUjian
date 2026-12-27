@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Exam;
+use App\Services\AuditLogger;
 use App\Services\ExamCacheService;
 use App\Services\Import\DocxQuestionParser;
 use App\Services\Import\PdfQuestionParser;
@@ -12,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -97,6 +99,8 @@ class QuestionImportController extends Controller
 
     public function commit(Request $request, Exam $exam): RedirectResponse
     {
+        Gate::authorize('manage-exams');
+
         $validated = $request->validate([
             'token' => ['required', 'string', 'regex:/^[A-Za-z0-9]{16,40}$/'],
             'items' => ['required', 'array', 'min:1'],
@@ -201,6 +205,11 @@ class QuestionImportController extends Controller
         // Clean up temporary extracted files
         $disk->deleteDirectory("import-temp/{$token}");
         $this->cacheService->invalidate($exam->id);
+
+        AuditLogger::log('questions_imported', $exam, [
+            'exam_id' => $exam->id,
+            'imported_count' => $importedCount,
+        ]);
 
         return redirect()->route('admin.exams.questions.index', $exam)
             ->with('status', "Berhasil mengimpor {$importedCount} soal ke bank soal ujian. Cache Redis telah diperbarui.");

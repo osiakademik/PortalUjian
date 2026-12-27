@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Exam;
+use App\Services\AuditLogger;
 use App\Services\ExamCacheService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ExamController extends Controller
@@ -59,9 +61,18 @@ class ExamController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        Gate::authorize('manage-exams');
+
         $data = $this->validateExam($request);
         $exam = Exam::query()->create($data);
         $this->cacheService->invalidate($exam->id);
+
+        AuditLogger::log('exam_created', $exam, [
+            'title' => $exam->title,
+            'event_slug' => $exam->event_slug,
+            'jenjang' => $exam->jenjang,
+            'bidang_lomba' => $exam->bidang_lomba,
+        ]);
 
         return redirect()->route('admin.exams.questions.index', $exam)
             ->with('status', 'Ujian berhasil dibuat. Silakan tambahkan soal ke bank soal.');
@@ -77,9 +88,27 @@ class ExamController extends Controller
 
     public function update(Request $request, Exam $exam): RedirectResponse
     {
+        Gate::authorize('manage-exams');
+
         $data = $this->validateExam($request);
+        $original = $exam->getOriginal();
         $exam->update($data);
         $this->cacheService->invalidate($exam->id);
+
+        $changes = [];
+        foreach (array_keys($data) as $key) {
+            if (($original[$key] ?? null) != $exam->{$key}) {
+                $changes[$key] = [
+                    'old' => $original[$key] ?? null,
+                    'new' => $exam->{$key},
+                ];
+            }
+        }
+
+        AuditLogger::log('exam_updated', $exam, [
+            'title' => $exam->title,
+            'changes' => $changes,
+        ]);
 
         return redirect()->route('admin.exams.index')
             ->with('status', 'Pengaturan ujian berhasil diperbarui.');
@@ -87,9 +116,18 @@ class ExamController extends Controller
 
     public function destroy(Exam $exam): RedirectResponse
     {
+        Gate::authorize('manage-exams');
+
         $examId = $exam->id;
+        $title = $exam->title;
+        $eventSlug = $exam->event_slug;
         $exam->delete();
         $this->cacheService->invalidate($examId);
+
+        AuditLogger::log('exam_deleted', $exam, [
+            'title' => $title,
+            'event_slug' => $eventSlug,
+        ]);
 
         return redirect()->route('admin.exams.index')
             ->with('status', 'Ujian berhasil dihapus.');
@@ -97,7 +135,17 @@ class ExamController extends Controller
 
     public function toggleScore(Exam $exam): RedirectResponse
     {
-        $exam->update(['show_score' => ! $exam->show_score]);
+        Gate::authorize('manage-exams');
+
+        $old = (bool) $exam->show_score;
+        $exam->update(['show_score' => ! $old]);
+
+        AuditLogger::log('exam_score_toggled', $exam, [
+            'title' => $exam->title,
+            'changes' => [
+                'show_score' => ['old' => $old, 'new' => (bool) $exam->show_score],
+            ],
+        ]);
 
         $message = $exam->show_score
             ? 'Tampilan nilai untuk peserta telah DIAKTIFKAN.'

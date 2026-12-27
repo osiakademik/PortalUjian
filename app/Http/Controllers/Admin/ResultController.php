@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Exam;
 use App\Models\ExamSession;
+use App\Services\AuditLogger;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -35,8 +37,17 @@ class ResultController extends Controller
 
     public function exportCsv(Request $request): StreamedResponse
     {
+        Gate::authorize('export-results');
+
         $sessions = $this->filteredSessionsQuery($request)->get();
+        $filters = $request->only(['event_slug', 'jenjang', 'bidang_lomba', 'exam_id']);
         $filename = 'rekap-nilai-osia-'.now()->format('Ymd-His').'.csv';
+
+        AuditLogger::log('results_exported', null, [
+            'format' => 'csv',
+            'filters' => $filters,
+            'count' => $sessions->count(),
+        ]);
 
         return response()->streamDownload(function () use ($sessions): void {
             $handle = fopen('php://output', 'w');
@@ -89,8 +100,16 @@ class ResultController extends Controller
 
     public function exportPdf(Request $request): Response
     {
+        Gate::authorize('export-results');
+
         $sessions = $this->filteredSessionsQuery($request)->get();
         $filters = $request->only(['event_slug', 'jenjang', 'bidang_lomba', 'exam_id']);
+
+        AuditLogger::log('results_exported', null, [
+            'format' => 'pdf',
+            'filters' => $filters,
+            'count' => $sessions->count(),
+        ]);
 
         $html = view('admin.results-pdf', [
             'sessions' => $sessions,
