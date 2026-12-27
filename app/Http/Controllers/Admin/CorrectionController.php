@@ -86,6 +86,7 @@ class CorrectionController extends Controller
     public function updateKey(Request $request, Exam $exam): RedirectResponse
     {
         Gate::authorize('manage-exams');
+        abort_if($exam->isResultsFinalized(), 403, 'Hasil ujian sudah difinalisasi. Buka finalisasi terlebih dahulu sebelum koreksi kunci.');
 
         $validated = $request->validate([
             'question_id' => ['required', 'integer', Rule::exists('questions', 'id')->where('exam_id', $exam->id)],
@@ -134,6 +135,7 @@ class CorrectionController extends Controller
     public function annul(Request $request, Exam $exam): RedirectResponse
     {
         Gate::authorize('manage-exams');
+        abort_if($exam->isResultsFinalized(), 403, 'Hasil ujian sudah difinalisasi. Buka finalisasi terlebih dahulu sebelum anulir soal.');
 
         $validated = $request->validate([
             'question_id' => ['required', 'integer', Rule::exists('questions', 'id')->where('exam_id', $exam->id)],

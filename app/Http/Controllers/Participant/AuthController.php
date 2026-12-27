@@ -67,6 +67,8 @@ class AuthController extends Controller
             'active_session_id' => $sessionToken,
             'session_expires_at' => now()->addMinutes($lifetimeMinutes),
             'last_login_at' => now(),
+            'last_login_ip' => $request->ip(),
+            'last_login_user_agent' => mb_substr((string) $request->userAgent(), 0, 255),
         ]);
 
         Cache::put("participant_session_lock:{$participant->id}", $sessionToken, now()->addMinutes($lifetimeMinutes));

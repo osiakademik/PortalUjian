@@ -416,6 +416,10 @@ async function openDetailModal(participantId) {
                 <div><strong>Kode Pendaftaran:</strong> ${esc(p.registration_code)}</div>
                 <div><strong>Sekolah / Kab:</strong> ${esc(p.asal_sekolah)} &middot; ${esc(p.kabupaten_kota)}</div>
                 <div><strong>Kategori:</strong> ${esc(p.jenjang)} &middot; ${esc(p.bidang_lomba)}</div>
+                ${p.last_login_ip !== undefined ? `
+                    <div><strong>IP Login Terakhir:</strong> ${esc(p.last_login_ip || '-')} (${esc(p.last_login_at_wib || '-')})</div>
+                    <div class="truncate" title="${esc(p.last_login_user_agent || '')}"><strong>User-Agent:</strong> ${esc(p.last_login_user_agent || '-')}</div>
+                ` : ''}
             </div>
             ${s ? `
             <div class="rounded-2xl bg-sky-50 p-3.5 space-y-1">

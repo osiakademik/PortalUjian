@@ -46,6 +46,9 @@ Route::middleware(['auth:participant', 'participant.single_session', 'no.store']
     Route::post('/exams/{session}/answers', [ParticipantExamController::class, 'saveAnswers'])
         ->middleware('throttle:exam-autosave')
         ->name('participant.exams.answers');
+    Route::post('/exams/{session}/ping', [ParticipantExamController::class, 'ping'])
+        ->middleware('throttle:exam-ping')
+        ->name('participant.exams.ping');
     Route::post('/exams/{session}/submit', [ParticipantExamController::class, 'submit'])->name('participant.exams.submit');
     Route::get('/exams/{session}/result', [ParticipantExamController::class, 'result'])->name('participant.exams.result');
 });
@@ -72,6 +75,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('results', [AdminResultController::class, 'index'])->name('results');
             Route::get('results/export/csv', [AdminResultController::class, 'exportCsv'])->name('results.export.csv');
             Route::get('results/export/pdf', [AdminResultController::class, 'exportPdf'])->name('results.export.pdf');
+            Route::get('results/exports/{exportJob}/download', [AdminResultController::class, 'downloadExport'])->name('results.exports.download');
 
             Route::get('profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
             Route::put('profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
@@ -114,6 +118,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
             Route::post('users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('users.reset-password');
             Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+            Route::get('results/{session}', [AdminResultController::class, 'show'])->name('results.show');
+            Route::post('exams/{exam}/finalize', [AdminResultController::class, 'finalize'])->name('exams.finalize');
+            Route::post('exams/{exam}/reopen-finalization', [AdminResultController::class, 'reopen'])->name('exams.reopen-finalization');
 
             Route::get('audit-logs', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
         });

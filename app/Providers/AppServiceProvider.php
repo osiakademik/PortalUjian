@@ -50,6 +50,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by($key);
         });
 
+        RateLimiter::for('exam-ping', function (Request $request) {
+            $key = (string) ($request->user('participant')?->id ?: $request->ip());
+
+            return Limit::perMinute(12)->by($key);
+        });
+
         RateLimiter::for('monitoring-data', function (Request $request) {
             $key = (string) ($request->user('web')?->id ?: $request->ip());
 

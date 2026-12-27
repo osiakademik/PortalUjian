@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class ExamSession extends Model
 {
@@ -24,6 +25,7 @@ class ExamSession extends Model
         'wrong_count',
         'empty_count',
         'score',
+        'final_rank',
         'status',
         'seed',
     ];
@@ -49,6 +51,7 @@ class ExamSession extends Model
             'wrong_count' => 'integer',
             'empty_count' => 'integer',
             'score' => 'float',
+            'final_rank' => 'integer',
             'seed' => 'integer',
         ];
     }
@@ -81,5 +84,12 @@ class ExamSession extends Model
     public function isExpired(): bool
     {
         return now()->greaterThan($this->effectiveEndsAt());
+    }
+
+    public function touchLastSeenThrottled(): void
+    {
+        if (Cache::add("session_seen_throttle:{$this->id}", 1, 15)) {
+            self::query()->whereKey($this->id)->update(['last_seen_at' => now()]);
+        }
     }
 }

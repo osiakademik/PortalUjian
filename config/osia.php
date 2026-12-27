@@ -10,6 +10,7 @@ return [
     'exam' => [
         'cache_ttl' => (int) env('EXAM_CACHE_TTL', 3600),
         'import_max_questions' => (int) env('EXAM_IMPORT_MAX_QUESTIONS', 200),
+        'ping_interval_seconds' => 25,
         'valid_jenjang' => ['SD', 'SMP', 'SMA', 'Guru'],
         'valid_bidang' => [
             'Matematika',
@@ -23,6 +24,14 @@ return [
             'Informatika / Komputer',
         ],
     ],
+
+    // Urutan tie-break peringkat adalah keputusan penyelenggara dan dapat diubah sesuai kebutuhan.
+    'ranking' => [
+        'tie_break' => ['score_desc', 'correct_desc', 'duration_asc', 'submitted_at_asc'],
+    ],
+
+    // Daftar predikat opsional, contoh: [['label' => 'Emas', 'max_rank' => 3], ...]. Kosong = kolom tidak tampil.
+    'awards' => [],
 
     'monitoring' => [
         'online_threshold_seconds' => 30,

@@ -251,6 +251,12 @@ class ExamController extends Controller
         Gate::authorize('manage-exams');
 
         $old = (bool) $exam->show_score;
+        if (! $old && ! $exam->isResultsFinalized()) {
+            return back()->withErrors([
+                'show_score' => 'Nilai hanya dapat ditampilkan ke peserta setelah hasil ujian difinalisasi.',
+            ]);
+        }
+
         $exam->update(['show_score' => ! $old]);
 
         AuditLogger::log('exam_score_toggled', $exam, [

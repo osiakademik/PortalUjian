@@ -13,6 +13,7 @@ use App\Services\MonitoringService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -123,18 +124,27 @@ class MonitoringController extends Controller
                 'created_at_wib' => $log->created_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i:s').' WIB',
             ]);
 
+        $isAdmin = Auth::guard('web')->user()?->isAdmin() ?? false;
+        $participantData = [
+            'id' => $participant->id,
+            'name' => $participant->name,
+            'username' => $participant->username,
+            'registration_code' => $participant->registration_code,
+            'jenjang' => $participant->jenjang,
+            'bidang_lomba' => $participant->bidang_lomba,
+            'asal_sekolah' => $participant->asal_sekolah,
+            'kabupaten_kota' => $participant->kabupaten_kota,
+            'has_lock' => ! empty($participant->active_session_id),
+        ];
+
+        if ($isAdmin) {
+            $participantData['last_login_ip'] = $participant->last_login_ip;
+            $participantData['last_login_at_wib'] = $participant->last_login_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i:s').' WIB';
+            $participantData['last_login_user_agent'] = $participant->last_login_user_agent;
+        }
+
         return response()->json([
-            'participant' => [
-                'id' => $participant->id,
-                'name' => $participant->name,
-                'username' => $participant->username,
-                'registration_code' => $participant->registration_code,
-                'jenjang' => $participant->jenjang,
-                'bidang_lomba' => $participant->bidang_lomba,
-                'asal_sekolah' => $participant->asal_sekolah,
-                'kabupaten_kota' => $participant->kabupaten_kota,
-                'has_lock' => ! empty($participant->active_session_id),
-            ],
+            'participant' => $participantData,
             'session' => $session ? [
                 'id' => $session->id,
                 'exam_title' => $session->exam?->title,

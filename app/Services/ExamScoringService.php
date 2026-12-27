@@ -60,7 +60,12 @@ class ExamScoringService
      */
     public function recalculateExam(Exam $exam): int
     {
+        if ($exam->isResultsFinalized()) {
+            return 0;
+        }
+
         $this->cacheService->invalidate($exam->id);
+        app(RankingService::class)->invalidateExam($exam->id);
         $rules = $this->cacheService->getScoringRules($exam);
 
         $sessions = ExamSession::query()

@@ -45,8 +45,8 @@ function initOsiaCbt() {
         };
     });
 
-    const serverOffsetMs = (data.serverNowMs || Date.now()) - Date.now();
-    const endsAtMs = data.endsAtMs || (Date.now() + serverOffsetMs);
+    let serverOffsetMs = (data.serverNowMs || Date.now()) - Date.now();
+    let endsAtMs = data.endsAtMs || (Date.now() + serverOffsetMs);
 
     let currentIndex = 0;
     let saveTimer = null;
@@ -377,6 +377,16 @@ function initOsiaCbt() {
                 throw new Error(`HTTP ${response.status}`);
             }
 
+            const result = await response.json().catch(() => null);
+            if (result) {
+                if (typeof result.server_now_ms === 'number') {
+                    serverOffsetMs = result.server_now_ms - Date.now();
+                }
+                if (typeof result.ends_at_ms === 'number') {
+                    endsAtMs = result.ends_at_ms;
+                }
+            }
+
             // Remove only entries that were not mutated while request was in flight.
             Object.keys(snapshot).forEach((k) => {
                 const sent = snapshot[k];
@@ -472,7 +482,48 @@ function initOsiaCbt() {
         return `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
     }
 
-    function tickTimer() {
+    async function sendPing() {
+        if (!data.pingUrl || isSubmitting) return null;
+        try {
+            const response = await fetch(data.pingUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({}),
+            });
+
+            if (response.status === 401) {
+                window.location.href = '/login';
+                return null;
+            }
+            if (!response.ok) return null;
+
+            const res = await response.json().catch(() => null);
+            if (!res) return null;
+
+            if (typeof res.server_time_ms === 'number') {
+                serverOffsetMs = res.server_time_ms - Date.now();
+            }
+            if (typeof res.ends_at_ms === 'number') {
+                endsAtMs = res.ends_at_ms;
+            }
+            if (res.is_finished || (res.status && res.status !== 'in_progress')) {
+                localStorage.removeItem(queueKey);
+                window.location.href = res.result_url || data.resultUrl;
+                return res;
+            }
+
+            return res;
+        } catch {
+            // Silent retry on next ping cycle.
+            return null;
+        }
+    }
+
+    async function tickTimer() {
         const nowServerMs = Date.now() + serverOffsetMs;
         const remainingMs = endsAtMs - nowServerMs;
 
@@ -489,6 +540,14 @@ function initOsiaCbt() {
 
         if (remainingMs <= 0 && !autoSubmitTriggered) {
             autoSubmitTriggered = true;
+            const pingRes = await sendPing();
+            if (pingRes && !pingRes.is_finished && pingRes.status === 'in_progress') {
+                const newRemaining = pingRes.ends_at_ms - pingRes.server_time_ms;
+                if (newRemaining > 0) {
+                    autoSubmitTriggered = false;
+                    return;
+                }
+            }
             submitExam(true);
         }
     }
@@ -579,6 +638,10 @@ function initOsiaCbt() {
     renderQuestion(0);
     tickTimer();
     setInterval(tickTimer, 1000);
+    if (data.pingUrl) {
+        const pingMs = Number(data.pingIntervalMs) > 0 ? Number(data.pingIntervalMs) : 25000;
+        setInterval(sendPing, pingMs);
+    }
 
     if (Object.keys(pendingQueue).length > 0) {
         scheduleFlush(500);

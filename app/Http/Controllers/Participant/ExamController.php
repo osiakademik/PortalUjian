@@ -132,6 +132,8 @@ class ExamController extends Controller
             'questions' => $questions,
             'answers' => $existingAnswers,
             'autosaveUrl' => route('participant.exams.answers', $session),
+            'pingUrl' => route('participant.exams.ping', $session),
+            'pingIntervalMs' => max(5, (int) config('osia.exam.ping_interval_seconds', 25)) * 1000,
             'submitUrl' => route('participant.exams.submit', $session),
             'resultUrl' => route('participant.exams.result', $session),
         ];
@@ -217,16 +219,33 @@ class ExamController extends Controller
         );
 
         Cache::put("participant_online:{$participant->id}", time(), 120);
-
-        if (Cache::add("session_seen_throttle:{$session->id}", 1, 15)) {
-            ExamSession::query()->whereKey($session->id)->update(['last_seen_at' => $now]);
-        }
+        $session->touchLastSeenThrottled();
 
         return response()->json([
             'status' => 'ok',
             'saved' => count($rows),
             'server_now_ms' => $now->getTimestampMs(),
             'ends_at_ms' => $session->effectiveEndsAt()->getTimestampMs(),
+        ]);
+    }
+
+    public function ping(ExamSession $session): JsonResponse
+    {
+        /** @var Participant $participant */
+        $participant = Auth::guard('participant')->user();
+
+        if ($session->participant_id !== $participant->id) {
+            abort(404);
+        }
+
+        $session->touchLastSeenThrottled();
+
+        return response()->json([
+            'status' => $session->status,
+            'ends_at_ms' => $session->effectiveEndsAt()->getTimestampMs(),
+            'server_time_ms' => now()->getTimestampMs(),
+            'is_finished' => $session->status !== 'in_progress',
+            'result_url' => route('participant.exams.result', $session),
         ]);
     }
 

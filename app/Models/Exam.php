@@ -30,6 +30,8 @@ class Exam extends Model
         'published_at',
         'cache_warmed_at',
         'cache_questions_count',
+        'results_finalized_at',
+        'results_finalized_by',
     ];
 
     protected function casts(): array
@@ -48,7 +50,14 @@ class Exam extends Model
             'published_at' => 'datetime',
             'cache_warmed_at' => 'datetime',
             'cache_questions_count' => 'integer',
+            'results_finalized_at' => 'datetime',
+            'results_finalized_by' => 'integer',
         ];
+    }
+
+    public function isResultsFinalized(): bool
+    {
+        return $this->results_finalized_at !== null;
     }
 
     public function questions(): HasMany
