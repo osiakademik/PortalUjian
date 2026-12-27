@@ -67,8 +67,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('monitoring/data', [AdminMonitoringController::class, 'data'])
                 ->middleware('throttle:monitoring-data')
                 ->name('monitoring.data');
-            Route::get('monitoring/participants/{participant}', [AdminMonitoringController::class, 'detail'])->name('monitoring.detail');
             Route::get('monitoring/export/csv', [AdminMonitoringController::class, 'exportCsv'])->name('monitoring.export.csv');
+            Route::get('monitoring/participants/{participant}', [AdminMonitoringController::class, 'detail'])->name('monitoring.detail');
             Route::get('results', [AdminResultController::class, 'index'])->name('results');
             Route::get('results/export/csv', [AdminResultController::class, 'exportCsv'])->name('results.export.csv');
             Route::get('results/export/pdf', [AdminResultController::class, 'exportPdf'])->name('results.export.pdf');
@@ -105,8 +105,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             Route::post('participants/{participant}/reset-session', [AdminMonitoringController::class, 'resetSession'])->name('participants.reset-session');
             Route::post('sessions/{session}/force-finish', [AdminMonitoringController::class, 'forceFinish'])->name('sessions.force-finish');
-            Route::post('sessions/{session}/extend-time', [AdminMonitoringController::class, 'extendTime'])->name('sessions.extend-time');
-            Route::post('monitoring/bulk-extend-time', [AdminMonitoringController::class, 'bulkExtendTime'])->name('monitoring.bulk-extend-time');
+            Route::post('sessions/{session}/add-time', [AdminMonitoringController::class, 'addTime'])->name('sessions.add-time');
+            Route::post('monitoring/bulk-add-time', [AdminMonitoringController::class, 'bulkAddTime'])->name('monitoring.bulk-add-time');
 
             Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
             Route::post('users', [AdminUserController::class, 'store'])->name('users.store');

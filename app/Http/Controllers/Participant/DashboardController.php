@@ -18,8 +18,8 @@ class DashboardController extends Controller
 
         $exams = Exam::query()
             ->where('event_slug', $participant->event_slug)
-            ->where('jenjang', $participant->jenjang)
-            ->where('bidang_lomba', $participant->bidang_lomba)
+            ->whereRaw('LOWER(TRIM(jenjang)) = ?', [mb_strtolower(trim((string) $participant->jenjang))])
+            ->whereRaw('LOWER(TRIM(bidang_lomba)) = ?', [mb_strtolower(trim((string) $participant->bidang_lomba))])
             ->where('is_active', true)
             ->whereNotNull('published_at')
             ->withCount('questions')

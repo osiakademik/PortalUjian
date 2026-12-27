@@ -25,10 +25,9 @@ return [
     ],
 
     'monitoring' => [
-        'online_threshold_seconds' => (int) env('MONITORING_ONLINE_THRESHOLD', 30),
-        'unstable_threshold_seconds' => (int) env('MONITORING_UNSTABLE_THRESHOLD', 90),
-        'heartbeat_throttle_seconds' => (int) env('MONITORING_HEARTBEAT_THROTTLE', 15),
-        'max_extra_minutes' => (int) env('MONITORING_MAX_EXTRA_MINUTES', 60),
-        'poll_interval_seconds' => (int) env('MONITORING_POLL_INTERVAL', 15),
+        'online_threshold_seconds' => 30,
+        'unstable_threshold_seconds' => 90,
+        'max_extra_minutes' => 60,
+        'poll_interval_seconds' => 15,
     ],
 ];

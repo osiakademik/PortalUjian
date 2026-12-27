@@ -62,7 +62,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-audit-logs', fn (User $user): bool => $user->isAdmin());
         Gate::define('reset-participant-session', fn (User $user): bool => $user->isAdmin());
         Gate::define('force-finish-session', fn (User $user): bool => $user->isAdmin());
-        Gate::define('extend-session-time', fn (User $user): bool => $user->isAdmin());
         Gate::define('export-results', fn (User $user): bool => $user->hasRole(User::ROLE_ADMIN, User::ROLE_PANITIA));
     }
 }

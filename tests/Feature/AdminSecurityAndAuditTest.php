@@ -210,9 +210,8 @@ class AdminSecurityAndAuditTest extends TestCase
             'role' => User::ROLE_PANITIA,
         ])->assertRedirect();
 
-        $participant->update(['active_session_id' => 'lock-123']);
-
         // Force finish & reset session
+        $participant->update(['active_session_id' => 'lock-token-audit']);
         $this->actingAs($admin, 'web')->post(route('admin.sessions.force-finish', $session), [
             'reason' => 'Audit test force finish',
             'confirm_username' => $participant->username,

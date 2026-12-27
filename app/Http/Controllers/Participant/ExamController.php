@@ -71,6 +71,8 @@ class ExamController extends Controller
                 'participant_id' => $participant->id,
                 'started_at' => $now,
                 'ends_at' => $endsAt,
+                'last_seen_at' => $now,
+                'extra_seconds' => 0,
                 'status' => 'in_progress',
                 'seed' => random_int(1, 2147483647),
             ]);
@@ -122,8 +124,6 @@ class ExamController extends Controller
                 ],
             ])
             ->all();
-
-        $this->touchLastSeenThrottled($session);
 
         $bootstrap = [
             'sessionId' => (int) $session->id,
@@ -217,23 +217,17 @@ class ExamController extends Controller
         );
 
         Cache::put("participant_online:{$participant->id}", time(), 120);
-        $this->touchLastSeenThrottled($session, $now);
+
+        if (Cache::add("session_seen_throttle:{$session->id}", 1, 15)) {
+            ExamSession::query()->whereKey($session->id)->update(['last_seen_at' => $now]);
+        }
 
         return response()->json([
             'status' => 'ok',
             'saved' => count($rows),
             'server_now_ms' => $now->getTimestampMs(),
+            'ends_at_ms' => $session->effectiveEndsAt()->getTimestampMs(),
         ]);
-    }
-
-    private function touchLastSeenThrottled(ExamSession $session, ?\Illuminate\Support\Carbon $now = null): void
-    {
-        $throttle = max(1, (int) config('osia.monitoring.heartbeat_throttle_seconds', 15));
-        if (Cache::add("session_seen_throttle:{$session->id}", 1, $throttle)) {
-            ExamSession::query()
-                ->whereKey($session->id)
-                ->update(['last_seen_at' => $now ?? now()]);
-        }
     }
 
     public function submit(Request $request, ExamSession $session): JsonResponse|RedirectResponse|Response

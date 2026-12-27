@@ -17,15 +17,22 @@ class ExamSession extends Model
         'participant_id',
         'started_at',
         'ends_at',
-        'extra_seconds',
-        'last_seen_at',
         'submitted_at',
+        'last_seen_at',
+        'extra_seconds',
         'correct_count',
         'wrong_count',
         'empty_count',
         'score',
         'status',
         'seed',
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'extra_seconds' => 0,
     ];
 
     protected function casts(): array
@@ -35,9 +42,9 @@ class ExamSession extends Model
             'participant_id' => 'integer',
             'started_at' => 'datetime',
             'ends_at' => 'datetime',
-            'extra_seconds' => 'integer',
-            'last_seen_at' => 'datetime',
             'submitted_at' => 'datetime',
+            'last_seen_at' => 'datetime',
+            'extra_seconds' => 'integer',
             'correct_count' => 'integer',
             'wrong_count' => 'integer',
             'empty_count' => 'integer',
@@ -61,48 +68,14 @@ class ExamSession extends Model
         return $this->hasMany(ExamAnswer::class);
     }
 
-    public function effectiveEndsAt(): Carbon
-    {
-        return $this->ends_at->copy()->addSeconds((int) $this->extra_seconds);
-    }
-
-    public function remainingSeconds(): int
-    {
-        if (! $this->isInProgress()) {
-            return 0;
-        }
-
-        return max(0, (int) now()->diffInSeconds($this->effectiveEndsAt(), false));
-    }
-
-    public function connectionStatus(): string
-    {
-        if (! $this->isInProgress()) {
-            return 'finished';
-        }
-
-        if (! $this->last_seen_at) {
-            return 'offline';
-        }
-
-        $secondsAgo = max(0, (int) $this->last_seen_at->diffInSeconds(now(), false));
-        $onlineMax = (int) config('osia.monitoring.online_threshold_seconds', 30);
-        $unstableMax = (int) config('osia.monitoring.unstable_threshold_seconds', 90);
-
-        if ($secondsAgo < $onlineMax) {
-            return 'online';
-        }
-
-        if ($secondsAgo <= $unstableMax) {
-            return 'unstable';
-        }
-
-        return 'offline';
-    }
-
     public function isInProgress(): bool
     {
         return $this->status === 'in_progress';
+    }
+
+    public function effectiveEndsAt(): Carbon
+    {
+        return $this->ends_at->copy()->addSeconds((int) $this->extra_seconds);
     }
 
     public function isExpired(): bool

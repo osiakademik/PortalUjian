@@ -134,23 +134,7 @@ class Exam extends Model
     public function matchesParticipant(Participant $participant): bool
     {
         return $this->event_slug === $participant->event_slug
-            && self::normalizeJenjang($this->jenjang) === self::normalizeJenjang($participant->jenjang)
-            && self::normalizeBidang($this->bidang_lomba) === self::normalizeBidang($participant->bidang_lomba);
-    }
-
-    public static function normalizeJenjang(string $value): string
-    {
-        return mb_strtolower(trim((string) preg_replace('/\s+/', ' ', $value)));
-    }
-
-    public static function normalizeBidang(string $value): string
-    {
-        $norm = mb_strtolower(trim((string) preg_replace('/\s+/', ' ', $value)));
-
-        return match ($norm) {
-            'ipa', 'sains', 'ipa/sains', 'ipa / sains' => 'ipa / sains',
-            'informatika', 'komputer', 'informatika/komputer', 'informatika / komputer' => 'informatika / komputer',
-            default => $norm,
-        };
+            && mb_strtolower(trim((string) $this->jenjang)) === mb_strtolower(trim((string) $participant->jenjang))
+            && mb_strtolower(trim((string) $this->bidang_lomba)) === mb_strtolower(trim((string) $participant->bidang_lomba));
     }
 }
