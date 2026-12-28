@@ -14,6 +14,10 @@ class DemoExamSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         $cacheService = app(ExamCacheService::class);
         $graphs = app(GraphGeneratorService::class);
         $eventSlug = 'olimpiade-sains-binjai-2027';

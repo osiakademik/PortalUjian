@@ -1,0 +1,2 @@
+# Entri Crontab (crontab -u www-data -e) untuk Laravel Scheduler OSIA
+* * * * * cd /var/www/portal-ujian && php artisan schedule:run >> /dev/null 2>&1

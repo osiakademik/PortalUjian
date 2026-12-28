@@ -33,6 +33,10 @@ return [
     // Daftar predikat opsional, contoh: [['label' => 'Emas', 'max_rank' => 3], ...]. Kosong = kolom tidak tampil.
     'awards' => [],
 
+    'health' => [
+        'max_pending_jobs' => 100,
+    ],
+
     'monitoring' => [
         'online_threshold_seconds' => 30,
         'unstable_threshold_seconds' => 90,

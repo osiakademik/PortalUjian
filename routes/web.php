@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\QuestionImportController as AdminQuestionImportController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\Admin\ResultController as AdminResultController;
+use App\Http\Controllers\Admin\UnmatchedParticipantController as AdminUnmatchedParticipantController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Participant\AuthController as ParticipantAuthController;
 use App\Http\Controllers\Participant\DashboardController as ParticipantDashboardController;
@@ -18,11 +19,7 @@ use App\Http\Controllers\Participant\ExamController as ParticipantExamController
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return Auth::guard('participant')->check()
-        ? redirect()->route('participant.dashboard')
-        : redirect()->route('participant.login');
-});
+Route::get('/', [ParticipantAuthController::class, 'home'])->name('home');
 
 // Symlink-free media endpoint for question images, options, and import previews.
 Route::get('/media/{path}', [MediaController::class, 'show'])
@@ -49,7 +46,9 @@ Route::middleware(['auth:participant', 'participant.single_session', 'no.store']
     Route::post('/exams/{session}/ping', [ParticipantExamController::class, 'ping'])
         ->middleware('throttle:exam-ping')
         ->name('participant.exams.ping');
-    Route::post('/exams/{session}/submit', [ParticipantExamController::class, 'submit'])->name('participant.exams.submit');
+    Route::post('/exams/{session}/submit', [ParticipantExamController::class, 'submit'])
+        ->middleware('throttle:exam-submit')
+        ->name('participant.exams.submit');
     Route::get('/exams/{session}/result', [ParticipantExamController::class, 'result'])->name('participant.exams.result');
 });
 
@@ -83,6 +82,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Admin-only management routes
         Route::middleware('role:admin')->group(function () {
+            Route::get('dashboard/data', [AdminDashboardController::class, 'data'])
+                ->middleware('throttle:dashboard-data')
+                ->name('dashboard.data');
+            Route::get('participants/unmatched', [AdminUnmatchedParticipantController::class, 'index'])->name('participants.unmatched');
+            Route::get('participants/unmatched/export/csv', [AdminUnmatchedParticipantController::class, 'exportCsv'])->name('participants.unmatched.export.csv');
             Route::resource('exams', AdminExamController::class)->except(['show']);
             Route::post('exams/{exam}/publish', [AdminExamController::class, 'publish'])->name('exams.publish');
             Route::post('exams/{exam}/duplicate', [AdminExamController::class, 'duplicate'])->name('exams.duplicate');

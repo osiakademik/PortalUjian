@@ -284,9 +284,11 @@ class AdminSecurityAndAuditTest extends TestCase
 
     public function test_admin_create_command_and_seeder_local_guard(): void
     {
-        // AdminUserSeeder must not seed in testing environment
-        $this->seed(AdminUserSeeder::class);
+        // AdminUserSeeder must not seed in production environment
+        app()->detectEnvironment(fn () => 'production');
+        $this->artisan('db:seed', ['--class' => AdminUserSeeder::class, '--force' => true])->assertExitCode(0);
         $this->assertDatabaseMissing('users', ['email' => 'admin@osia.id']);
+        app()->detectEnvironment(fn () => 'testing');
 
         $this->artisan('admin:create', [
             '--name' => 'Super Admin',

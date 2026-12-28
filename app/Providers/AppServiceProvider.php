@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('participant-login', function (Request $request) {
             $username = strtolower((string) $request->input('username', ''));
 
-            return Limit::perMinute(15)->by($username.'|'.$request->ip());
+            return Limit::perMinute(10)->by($username.'|'.$request->ip());
         });
 
         RateLimiter::for('admin-login', function (Request $request) {
@@ -56,10 +56,22 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(12)->by($key);
         });
 
+        RateLimiter::for('exam-submit', function (Request $request) {
+            $key = (string) ($request->user('participant')?->id ?: $request->ip());
+
+            return Limit::perMinute(10)->by($key);
+        });
+
         RateLimiter::for('monitoring-data', function (Request $request) {
             $key = (string) ($request->user('web')?->id ?: $request->ip());
 
             return Limit::perMinute(30)->by($key);
+        });
+
+        RateLimiter::for('dashboard-data', function (Request $request) {
+            $key = (string) ($request->user('web')?->id ?: $request->ip());
+
+            return Limit::perMinute(20)->by($key);
         });
 
         Gate::policy(User::class, UserPolicy::class);

@@ -14,6 +14,13 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function home(): RedirectResponse
+    {
+        return Auth::guard('participant')->check()
+            ? redirect()->route('participant.dashboard')
+            : redirect()->route('participant.login');
+    }
+
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::guard('participant')->check()) {

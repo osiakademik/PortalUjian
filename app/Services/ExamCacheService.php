@@ -143,6 +143,7 @@ class ExamCacheService
             'cache_warmed_at' => now(),
             'cache_questions_count' => count($public),
         ])->saveQuietly();
+        Cache::forget("exam:{$exam->id}:readiness");
     }
 
     public function invalidate(int $examId): void
@@ -151,6 +152,7 @@ class ExamCacheService
         Cache::forget($this->answerKeyCacheKey($examId));
         Cache::forget("exam:{$examId}:scoring_rules");
         Cache::forget($this->validOptionMapKey($examId));
+        Cache::forget("exam:{$examId}:readiness");
 
         Exam::query()->whereKey($examId)->update([
             'cache_warmed_at' => null,
