@@ -50,6 +50,7 @@ class ExamAccessAndIsolationTest extends TestCase
             'start_at' => now()->subMinute(),
             'end_at' => now()->addHour(),
             'is_active' => true,
+            'published_at' => now(),
         ]);
 
         $wrongBidang = Exam::query()->create([
@@ -86,6 +87,7 @@ class ExamAccessAndIsolationTest extends TestCase
             'start_at' => now()->addHour(),
             'end_at' => now()->addHours(3),
             'is_active' => true,
+            'published_at' => now(),
         ]);
 
         $this->loginAsParticipant($participant);
@@ -111,6 +113,7 @@ class ExamAccessAndIsolationTest extends TestCase
             'start_at' => now()->subMinute(),
             'end_at' => now()->addHour(),
             'is_active' => true,
+            'published_at' => now(),
         ]);
 
         $q = $exam->questions()->create(['order_number' => 1, 'question_text' => 'Berapa 1+1?']);

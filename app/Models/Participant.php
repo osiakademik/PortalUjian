@@ -26,6 +26,8 @@ class Participant extends Authenticatable
         'active_session_id',
         'session_expires_at',
         'last_login_at',
+        'last_login_ip',
+        'last_login_user_agent',
     ];
 
     protected $hidden = [

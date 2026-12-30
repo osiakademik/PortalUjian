@@ -48,6 +48,7 @@ class ExamCbtFlowAndScoringTest extends TestCase
             'shuffle_options' => true,
             'show_score' => $showScore,
             'is_active' => true,
+            'published_at' => now(),
         ]);
 
         $items = [];
@@ -100,10 +101,11 @@ class ExamCbtFlowAndScoringTest extends TestCase
         // Expected: (1 * 4) + (1 * -1) + (1 * 0) = 3.00
         $this->assertEquals(3.00, $session->score);
 
-        // Result page shows score when show_score is enabled
+        // Result page confirms submission without exposing raw score
         $this->get(route('participant.exams.result', $session))
             ->assertOk()
-            ->assertSee('3.00');
+            ->assertSee('Ujian Telah Diselesaikan')
+            ->assertSee('Terkumpul');
     }
 
     public function test_result_page_hides_score_when_show_score_disabled(): void
@@ -123,7 +125,7 @@ class ExamCbtFlowAndScoringTest extends TestCase
         $this->get(route('participant.exams.result', $session))
             ->assertOk()
             ->assertDontSee('Nilai Akhir')
-            ->assertSee('1 / 3');
+            ->assertSee('Pengumuman nilai akan diinformasikan oleh panitia');
     }
 
     public function test_rejects_autosave_and_submit_after_deadline_and_auto_finalizes_on_result(): void

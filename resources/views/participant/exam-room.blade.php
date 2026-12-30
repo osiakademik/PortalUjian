@@ -46,16 +46,32 @@
     <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Question Area -->
         <section class="lg:col-span-8 xl:col-span-9 space-y-4">
-            <div class="glass-card rounded-3xl p-5 sm:p-7">
-                <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200/80">
-                    <div class="flex items-center gap-2.5">
+            <div id="cbt-question-card" style="--soal-scale: 1;" class="glass-card rounded-3xl p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 mb-5 border-b border-slate-200/80">
+                    <div class="order-1 flex items-center gap-2.5">
                         <span class="px-3.5 py-1.5 rounded-xl osia-hero-navy text-white text-xs sm:text-sm font-bold">
                             Soal No. <span id="cbt-question-number">1</span>
                         </span>
                         <span class="text-xs sm:text-sm text-slate-500 font-medium">dari <span id="cbt-question-total">0</span></span>
                     </div>
 
-                    <label class="inline-flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs sm:text-sm font-semibold text-amber-900 cursor-pointer select-none">
+                    <div class="order-3 basis-full min-[480px]:order-2 min-[480px]:basis-auto flex items-center justify-start sm:justify-center gap-1 rounded-xl bg-slate-50 border border-slate-200 p-0.5 w-fit" role="group" aria-label="Pengaturan ukuran teks soal">
+                        <button id="cbt-zoom-out" type="button" data-soal-zoom="down" aria-label="Perkecil ukuran teks soal"
+                                class="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] inline-flex items-center justify-center rounded-lg text-sm sm:text-base font-bold text-[#041E4E] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0077E6] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                            -
+                        </button>
+                        <button id="cbt-zoom-reset" type="button" data-soal-zoom="reset" aria-label="Kembalikan ke ukuran normal"
+                                class="min-w-[44px] min-h-[44px] sm:min-w-[48px] sm:min-h-[36px] px-2 inline-flex items-center justify-center rounded-lg text-xs font-bold text-slate-700 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0077E6] tabular-nums transition cursor-pointer">
+                            100%
+                        </button>
+                        <button id="cbt-zoom-in" type="button" data-soal-zoom="up" aria-label="Perbesar ukuran teks soal"
+                                class="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] inline-flex items-center justify-center rounded-lg text-sm sm:text-base font-bold text-[#041E4E] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0077E6] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                            +
+                        </button>
+                        <span id="cbt-zoom-live" class="sr-only" aria-live="polite"></span>
+                    </div>
+
+                    <label class="order-2 min-[480px]:order-3 inline-flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-semibold text-amber-900 cursor-pointer select-none">
                         <input id="cbt-doubtful-toggle" type="checkbox" class="rounded border-amber-400 text-amber-500 focus:ring-amber-400 w-4 h-4">
                         Ragu-ragu
                     </label>
@@ -155,6 +171,15 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- Image Fullscreen Lightbox -->
+    <div id="cbt-image-lightbox" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-[#020D26]/85 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="Tampilan penuh gambar soal">
+        <button id="cbt-lightbox-close" type="button" aria-label="Tutup tampilan gambar"
+                class="absolute top-4 right-4 min-w-[44px] min-h-[44px] px-4 py-2 rounded-xl bg-white text-[#041E4E] text-sm font-bold shadow-lg hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer">
+            Tutup &times;
+        </button>
+        <img id="cbt-lightbox-img" alt="Tampilan penuh gambar soal" class="max-w-full max-h-[85vh] rounded-2xl bg-white object-contain shadow-2xl">
     </div>
 </div>
 

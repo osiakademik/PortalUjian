@@ -4,6 +4,12 @@
 @section('header', 'Preview Hasil Import (' . $sourceType . ')')
 
 @section('content')
+@if ($sourceType === 'PDF')
+    <div class="mb-5 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-xs sm:text-sm text-amber-950">
+        <strong>Peringatan Import PDF:</strong> Hasil parsing dari file <code>.pdf</code> bisa kurang akurat (terutama rumus, tabel, atau tata letak kolom). Harap periksa seluruh soal, opsi, dan kunci jawaban di preview ini dengan teliti sebelum menyimpan.
+    </div>
+@endif
+
 <div class="glass-card rounded-3xl p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div class="text-sm text-slate-700">
         File: <strong>{{ $sourceName }}</strong> &middot;
@@ -37,6 +43,14 @@
                     </select>
                 </div>
             </div>
+
+            @if (!empty($q['errors']))
+                <div class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-xs text-rose-900 font-semibold">
+                    @foreach ($q['errors'] as $err)
+                        <div>&#10007; {{ $err }}</div>
+                    @endforeach
+                </div>
+            @endif
 
             @if (!empty($q['warnings']))
                 <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs text-amber-900">
@@ -94,11 +108,30 @@
         </article>
     @endforeach
 
-    <div class="sticky bottom-4 glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <span class="text-xs text-slate-600">Soal yang dicentang akan langsung ditambahkan ke bank soal <strong>{{ $exam->title }}</strong>.</span>
-        <button type="submit" class="btn-osia-primary px-6 py-3 rounded-2xl text-sm font-bold cursor-pointer">
-            Simpan Semua Soal Terpilih
-        </button>
+    <div class="sticky bottom-4 glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-700">
+            <label class="inline-flex items-center gap-1.5 font-semibold">
+                <input type="radio" name="import_mode" value="valid_only" checked class="text-[#0077E6]">
+                Impor hanya soal valid
+            </label>
+            <label class="inline-flex items-center gap-1.5 font-semibold">
+                <input type="radio" name="import_mode" value="abort_on_error" class="text-rose-600">
+                Batalkan semua jika ada yang bermasalah
+            </label>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="submit" form="cancel-import-form" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 cursor-pointer">
+                Batalkan Import
+            </button>
+            <button type="submit" class="btn-osia-primary px-6 py-3 rounded-2xl text-sm font-bold cursor-pointer">
+                Simpan Semua Soal Terpilih
+            </button>
+        </div>
     </div>
+</form>
+
+<form id="cancel-import-form" action="{{ route('admin.exams.questions.import.cancel', $exam) }}" method="POST" class="hidden">
+    @csrf
+    <input type="hidden" name="token" value="{{ $token }}">
 </form>
 @endsection

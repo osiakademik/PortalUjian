@@ -1,44 +1,37 @@
-# Load Test 1.500 Peserta Serentak — Portal Ujian OSIA
+# Load Testing Portal Ujian OSIA (Target 2.500 Peserta Serentak)
 
-Skrip [`k6-exam-1500.js`](k6-exam-1500.js) mensimulasikan **1.500 peserta serentak** menjalankan alur penuh CBT:
-1. `GET /login` (ambil CSRF token)
-2. `POST /login` (single-session lock)
-3. `GET /dashboard`
-4. `POST /exams/{exam_id}/start`
-5. `GET /exams/{session}` (verifikasi tidak ada `is_correct`)
-6. 20× autosave jawaban ke `POST /exams/{session}/answers`
-7. `POST /exams/{session}/submit`
-8. `GET /exams/{session}/result`
-9. `POST /logout`
+## 1. Persiapan Data Uji di Server Staging / Lokal
+> **Peringatan:** Perintah ini otomatis ditolak jika `APP_ENV=production`.
 
-## 1. Persiapan Server Produksi / Staging
-Pastikan environment staging memakai konfigurasi yang sama dengan produksi:
-- `DB_CONNECTION=mysql` (MySQL 8, `innodb_buffer_pool_size` memadai, `max_connections >= 300`)
-- `SESSION_DRIVER=redis`
-- `CACHE_STORE=redis`
-- `QUEUE_CONNECTION=redis`
-- `php artisan config:cache && php artisan route:cache && php artisan view:cache`
-- Jalankan **PHP-FPM** (dengan OPcache aktif) atau **Laravel Octane (FrankenPHP / Swoole)** di belakang Nginx. Jangan jalankan load test 1.500 user terhadap `php artisan serve`.
-
-## 2. Seeding Data 1.500 Peserta
 ```bash
-php artisan migrate
-php artisan db:seed --class=LoadTestSeeder
+php artisan osia:loadtest:seed 2500
 ```
-Catat `Exam ID` yang dicetak oleh seeder (contoh: `3`).
+Perintah di atas membuat:
+- 2.500 akun peserta (`LT0001` s/d `LT2500`)
+- 1 ujian uji (`Ujian Uji Beban OSIA 2027`) dengan 10 soal pilihan ganda dan cache hangat
+- File kredensial di `storage/app/loadtest/credentials.csv` (tercantum di `.gitignore`)
 
-## 3. Menjalankan k6
+## 2. Menjalankan k6 dari Mesin Terpisah
+Jalankan k6 dari mesin generator beban (bukan dari server aplikasi agar hasil akurat):
+
 ```bash
-k6 run -e BASE_URL=https://staging-ujian.example.com -e EXAM_ID=3 loadtest/k6-exam-1500.js
+k6 run \
+  -e BASE_URL=https://staging-ujian.osia.id \
+  -e VUS=2500 \
+  -e CREDENTIALS_FILE=./credentials.csv \
+  -e ADMIN_EMAIL=admin@osia.id \
+  -e ADMIN_PASSWORD=PasswordAdminAnda \
+  loadtest/k6-exam-2500.js
 ```
 
-Target ambang batas bawaan skrip:
-- Error rate HTTP `< 1%`
-- Latency global `p(95) < 500ms`
-- Latency autosave `p(95) < 300ms`
+## 3. Cara Membaca Hasil & Ambang Lulus
+- **`login_duration_ms` p(95) < 2000 ms**: Proses login + bcrypt harus di bawah 2 detik pada 95% permintaan.
+- **`autosave_duration_ms` p(95) < 500 ms**: Simpan jawaban peserta harus di bawah 500 ms.
+- **`ping_duration_ms` p(95) < 500 ms**: Heartbeat ping harus di bawah 500 ms.
+- **`http_req_failed` & `exam_flow_errors` < 1%**: Tingkat kegagalan total di bawah 1%.
 
-## 4. Membersihkan Sesi Sebelum Mengulang Test
-```sql
-DELETE FROM exam_sessions WHERE exam_id = 3;
-UPDATE participants SET active_session_id = NULL, session_expires_at = NULL WHERE event_slug = 'load-test-2027';
+## 4. Membersihkan Data Uji Beban
+Setelah selesai, bersihkan seluruh data uji dengan:
+```bash
+php artisan osia:loadtest:cleanup
 ```

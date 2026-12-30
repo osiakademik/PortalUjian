@@ -211,8 +211,14 @@ class AdminSecurityAndAuditTest extends TestCase
         ])->assertRedirect();
 
         // Force finish & reset session
-        $this->actingAs($admin, 'web')->post(route('admin.sessions.force-finish', $session))->assertRedirect();
-        $this->actingAs($admin, 'web')->post(route('admin.participants.reset-session', $participant))->assertRedirect();
+        $participant->update(['active_session_id' => 'lock-token-audit']);
+        $this->actingAs($admin, 'web')->post(route('admin.sessions.force-finish', $session), [
+            'reason' => 'Audit test force finish',
+            'confirm_username' => $participant->username,
+        ])->assertRedirect();
+        $this->actingAs($admin, 'web')->post(route('admin.participants.reset-session', $participant), [
+            'reason' => 'Audit test reset session',
+        ])->assertRedirect();
 
         // Export CSV
         $this->actingAs($admin, 'web')->get(route('admin.results.export.csv'))->assertOk();
@@ -278,9 +284,11 @@ class AdminSecurityAndAuditTest extends TestCase
 
     public function test_admin_create_command_and_seeder_local_guard(): void
     {
-        // AdminUserSeeder must not seed in testing environment
-        $this->seed(AdminUserSeeder::class);
+        // AdminUserSeeder must not seed in production environment
+        app()->detectEnvironment(fn () => 'production');
+        $this->artisan('db:seed', ['--class' => AdminUserSeeder::class, '--force' => true])->assertExitCode(0);
         $this->assertDatabaseMissing('users', ['email' => 'admin@osia.id']);
+        app()->detectEnvironment(fn () => 'testing');
 
         $this->artisan('admin:create', [
             '--name' => 'Super Admin',

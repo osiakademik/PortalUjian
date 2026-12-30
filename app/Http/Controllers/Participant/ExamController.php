@@ -34,7 +34,7 @@ class ExamController extends Controller
         /** @var Participant $participant */
         $participant = Auth::guard('participant')->user();
 
-        if (! $exam->is_active || ! $exam->matchesParticipant($participant)) {
+        if (! $exam->is_active || ! $exam->isPublished() || ! $exam->matchesParticipant($participant)) {
             abort(403, 'Ujian ini tidak tersedia untuk akun Anda.');
         }
 
@@ -71,6 +71,8 @@ class ExamController extends Controller
                 'participant_id' => $participant->id,
                 'started_at' => $now,
                 'ends_at' => $endsAt,
+                'last_seen_at' => $now,
+                'extra_seconds' => 0,
                 'status' => 'in_progress',
                 'seed' => random_int(1, 2147483647),
             ]);
@@ -125,11 +127,14 @@ class ExamController extends Controller
 
         $bootstrap = [
             'sessionId' => (int) $session->id,
+            'participantId' => (int) $participant->id,
             'serverNowMs' => now()->getTimestampMs(),
-            'endsAtMs' => $session->ends_at->getTimestampMs(),
+            'endsAtMs' => $session->effectiveEndsAt()->getTimestampMs(),
             'questions' => $questions,
             'answers' => $existingAnswers,
             'autosaveUrl' => route('participant.exams.answers', $session),
+            'pingUrl' => route('participant.exams.ping', $session),
+            'pingIntervalMs' => max(5, (int) config('osia.exam.ping_interval_seconds', 25)) * 1000,
             'submitUrl' => route('participant.exams.submit', $session),
             'resultUrl' => route('participant.exams.result', $session),
         ];
@@ -215,11 +220,33 @@ class ExamController extends Controller
         );
 
         Cache::put("participant_online:{$participant->id}", time(), 120);
+        $session->touchLastSeenThrottled();
 
         return response()->json([
             'status' => 'ok',
             'saved' => count($rows),
             'server_now_ms' => $now->getTimestampMs(),
+            'ends_at_ms' => $session->effectiveEndsAt()->getTimestampMs(),
+        ]);
+    }
+
+    public function ping(ExamSession $session): JsonResponse
+    {
+        /** @var Participant $participant */
+        $participant = Auth::guard('participant')->user();
+
+        if ($session->participant_id !== $participant->id) {
+            abort(404);
+        }
+
+        $session->touchLastSeenThrottled();
+
+        return response()->json([
+            'status' => $session->status,
+            'ends_at_ms' => $session->effectiveEndsAt()->getTimestampMs(),
+            'server_time_ms' => now()->getTimestampMs(),
+            'is_finished' => $session->status !== 'in_progress',
+            'result_url' => route('participant.exams.result', $session),
         ]);
     }
 

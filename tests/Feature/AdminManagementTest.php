@@ -128,7 +128,10 @@ class AdminManagementTest extends TestCase
 
         // Force finish s1
         $this->actingAs($admin, 'web')
-            ->post(route('admin.sessions.force-finish', $s1))
+            ->post(route('admin.sessions.force-finish', $s1), [
+                'reason' => 'Uji coba force finish',
+                'confirm_username' => $p1->username,
+            ])
             ->assertRedirect();
 
         $this->assertSame('force_finished', $s1->fresh()->status);
