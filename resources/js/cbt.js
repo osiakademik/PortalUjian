@@ -83,6 +83,68 @@ function initOsiaCbt() {
     const elCancelSubmit = document.getElementById('cbt-cancel-submit');
     const elOpenSubmitButtons = document.querySelectorAll('[data-open-submit]');
     const elOfflineBanner = document.getElementById('cbt-offline-banner');
+    const elQuestionCard = document.getElementById('cbt-question-card');
+    const elZoomOut = document.getElementById('cbt-zoom-out');
+    const elZoomReset = document.getElementById('cbt-zoom-reset');
+    const elZoomIn = document.getElementById('cbt-zoom-in');
+    const elZoomLive = document.getElementById('cbt-zoom-live');
+    const elLightbox = document.getElementById('cbt-image-lightbox');
+    const elLightboxImg = document.getElementById('cbt-lightbox-img');
+    const elLightboxClose = document.getElementById('cbt-lightbox-close');
+
+    const ZOOM_STEPS = [100, 115, 130, 150, 175, 200];
+    const zoomStorageKey = data.participantId ? `osia:textScale:${data.participantId}` : 'osia:textScale';
+
+    function readZoomScale() {
+        try {
+            const raw = localStorage.getItem(zoomStorageKey);
+            const parsed = raw ? Number(raw) : 100;
+            return ZOOM_STEPS.includes(parsed) ? parsed : 100;
+        } catch {
+            return 100;
+        }
+    }
+
+    function applyZoomScale(scalePct, announce = false) {
+        const validPct = ZOOM_STEPS.includes(scalePct) ? scalePct : 100;
+        if (elQuestionCard) {
+            elQuestionCard.style.setProperty('--soal-scale', String(validPct / 100));
+        }
+        if (elZoomReset) {
+            elZoomReset.textContent = `${validPct}%`;
+        }
+        if (elZoomOut) {
+            elZoomOut.disabled = validPct <= ZOOM_STEPS[0];
+        }
+        if (elZoomIn) {
+            elZoomIn.disabled = validPct >= ZOOM_STEPS[ZOOM_STEPS.length - 1];
+        }
+        if (announce && elZoomLive) {
+            elZoomLive.textContent = `Ukuran teks ${validPct} persen`;
+        }
+        try {
+            localStorage.setItem(zoomStorageKey, String(validPct));
+        } catch {
+            // Storage disabled; keep working for current session.
+        }
+        return validPct;
+    }
+
+    let currentZoomPct = applyZoomScale(readZoomScale(), false);
+
+    function openLightbox(src, alt) {
+        if (!elLightbox || !elLightboxImg || !src) return;
+        elLightboxImg.src = src;
+        elLightboxImg.alt = alt || 'Tampilan penuh gambar soal';
+        elLightbox.classList.remove('hidden');
+        elLightbox.classList.add('flex');
+    }
+
+    function closeLightbox() {
+        if (!elLightbox) return;
+        elLightbox.classList.add('hidden');
+        elLightbox.classList.remove('flex');
+    }
 
     function readQueue() {
         try {
@@ -244,7 +306,7 @@ function initOsiaCbt() {
                 }`;
 
                 const badge = document.createElement('span');
-                badge.className = `w-9 h-9 rounded-xl shrink-0 font-bold text-sm flex items-center justify-center transition ${
+                badge.className = `option-badge w-9 h-9 rounded-xl shrink-0 font-bold text-sm flex items-center justify-center transition ${
                     isSelected ? 'bg-[#0077E6] text-white' : 'bg-slate-100 text-[#041E4E]'
                 }`;
                 badge.textContent = opt.label;
@@ -253,7 +315,7 @@ function initOsiaCbt() {
                 body.className = 'flex-1 min-w-0 pt-1';
 
                 const text = document.createElement('div');
-                text.className = 'text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-line break-words';
+                text.className = 'option-text text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-line break-words';
                 text.textContent = opt.option_text;
                 body.appendChild(text);
 
@@ -615,6 +677,58 @@ function initOsiaCbt() {
     elOpenSubmitButtons.forEach((btn) => btn.addEventListener('click', openSubmitModal));
     if (elCancelSubmit) elCancelSubmit.addEventListener('click', closeSubmitModal);
     if (elConfirmSubmit) elConfirmSubmit.addEventListener('click', () => submitExam(false));
+
+    if (elZoomOut) {
+        elZoomOut.addEventListener('click', () => {
+            const idx = ZOOM_STEPS.indexOf(currentZoomPct);
+            if (idx > 0) {
+                currentZoomPct = applyZoomScale(ZOOM_STEPS[idx - 1], true);
+            }
+        });
+    }
+    if (elZoomIn) {
+        elZoomIn.addEventListener('click', () => {
+            const idx = ZOOM_STEPS.indexOf(currentZoomPct);
+            if (idx >= 0 && idx < ZOOM_STEPS.length - 1) {
+                currentZoomPct = applyZoomScale(ZOOM_STEPS[idx + 1], true);
+            }
+        });
+    }
+    if (elZoomReset) {
+        elZoomReset.addEventListener('click', () => {
+            currentZoomPct = applyZoomScale(100, true);
+        });
+    }
+
+    if (elQImage) {
+        elQImage.addEventListener('click', () => {
+            openLightbox(elQImage.src, elQImage.alt);
+        });
+    }
+    if (elOptions) {
+        elOptions.addEventListener('click', (e) => {
+            const img = e.target instanceof Element ? e.target.closest('img') : null;
+            if (img) {
+                e.stopPropagation();
+                openLightbox(img.src, img.alt);
+            }
+        });
+    }
+    if (elLightboxClose) {
+        elLightboxClose.addEventListener('click', closeLightbox);
+    }
+    if (elLightbox) {
+        elLightbox.addEventListener('click', (e) => {
+            if (e.target === elLightbox) {
+                closeLightbox();
+            }
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && elLightbox && !elLightbox.classList.contains('hidden')) {
+            closeLightbox();
+        }
+    });
 
     window.addEventListener('online', () => {
         setSyncState('saving', 'Kembali online, menyinkronkan...');

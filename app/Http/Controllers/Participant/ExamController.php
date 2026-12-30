@@ -127,6 +127,7 @@ class ExamController extends Controller
 
         $bootstrap = [
             'sessionId' => (int) $session->id,
+            'participantId' => (int) $participant->id,
             'serverNowMs' => now()->getTimestampMs(),
             'endsAtMs' => $session->effectiveEndsAt()->getTimestampMs(),
             'questions' => $questions,

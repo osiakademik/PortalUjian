@@ -200,3 +200,42 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+
+#cbt-question-card {
+    --soal-scale: 1;
+}
+
+#cbt-question-card #cbt-question-text {
+    font-size: calc(1.0625rem * var(--soal-scale));
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+#cbt-question-card #cbt-options .option-tile {
+    padding: calc(0.875rem * (0.7 + 0.3 * var(--soal-scale))) calc(1rem * (0.7 + 0.3 * var(--soal-scale)));
+}
+
+#cbt-question-card #cbt-options .option-badge {
+    width: calc(2.25rem * (0.75 + 0.25 * var(--soal-scale)));
+    height: calc(2.25rem * (0.75 + 0.25 * var(--soal-scale)));
+    font-size: calc(0.875rem * var(--soal-scale));
+}
+
+#cbt-question-card #cbt-options .option-text {
+    font-size: calc(0.95rem * var(--soal-scale));
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+#cbt-question-card #cbt-question-image {
+    width: calc(22rem * var(--soal-scale));
+    max-width: 100%;
+    height: auto;
+    max-height: calc(20rem * var(--soal-scale));
+    cursor: zoom-in;
+}
+
+#cbt-question-card #cbt-options img {
+    max-width: 100%;
+    cursor: zoom-in;
+}
